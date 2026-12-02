@@ -1,0 +1,87 @@
+{
+  "version": "2026-12-02",
+  "note": "Approximate values for a v1 estimator. Each entry cites its source; re-verify against the latest release before publishing numbers.",
+  "electricity": {
+    "unit": "kg CO2e per kWh",
+    "source": "EPA eGRID (state output emission rates, CO2e); verify against latest eGRID release",
+    "grid_intensity": {
+      "US_AVG": 0.373,
+      "CA": 0.19,
+      "NY": 0.21,
+      "TX": 0.37,
+      "WA": 0.09,
+      "WV": 0.83
+    },
+    "avg_price_usd_per_kwh": {
+      "value": 0.17,
+      "source": "EIA Electric Power Monthly, US average residential retail price"
+    }
+  },
+  "heating": {
+    "source": "EPA GHG Emission Factors Hub (stationary combustion)",
+    "fuels": {
+      "natural_gas": {"unit": "therm", "kg_co2e_per_unit": 5.3},
+      "heating_oil": {"unit": "gallon", "kg_co2e_per_unit": 10.21},
+      "propane":     {"unit": "gallon", "kg_co2e_per_unit": 5.72},
+      "electric":    {"unit": "n/a", "kg_co2e_per_unit": 0.0, "note": "Counted in electricity use"},
+      "none":        {"unit": "n/a", "kg_co2e_per_unit": 0.0}
+    }
+  },
+  "vehicles": {
+    "source": "EPA: 8.89 kg CO2 per gallon gasoline; fuel economy assumptions are fleet-typical",
+    "kg_co2_per_gallon_gasoline": 8.89,
+    "types": {
+      "gas_car":   {"mpg": 25},
+      "gas_truck": {"mpg": 18},
+      "hybrid":    {"mpg": 48},
+      "ev":        {"kwh_per_mile": 0.30, "note": "Charged on the household's grid"},
+      "none":      {}
+    }
+  },
+  "flights": {
+    "unit": "kg CO2e per round trip, economy, incl. radiative forcing",
+    "source": "Derived from UK DESNZ/DEFRA GHG conversion factors (~0.15 kg CO2e/passenger-km incl. RF); short ≈ 2×1,000 km, long ≈ 2×6,700 km",
+    "short_haul_round_trip": 300,
+    "long_haul_round_trip": 2000
+  },
+  "diet": {
+    "unit": "kg CO2e per person per year",
+    "source": "Scarborough et al. (2014), Climatic Change 125:179–192, daily dietary GHG × 365",
+    "types": {
+      "heavy_meat": 2620,
+      "average": 2060,
+      "vegetarian": 1390,
+      "vegan": 1050
+    }
+  },
+  "typical_usage": {
+    "note": "Used to turn intake button answers (and 'Not sure') into numbers. Approximate; refine against sources.",
+    "electricity_kwh_per_month": {
+      "source": "EIA RECS / Electric Power Annual: US average residential ≈ 860 kWh/month; size buckets scaled around it",
+      "apartment": 500,
+      "small_house": 850,
+      "large_house": 1300,
+      "not_sure": 860
+    },
+    "heating_therms_per_month": {
+      "source": "EIA RECS space-heating consumption by home type (approx.); oil/propane derived by heat content (therm = 100,000 BTU; oil 138,500 BTU/gal; propane 91,500 BTU/gal)",
+      "apartment": 25,
+      "small_house": 42,
+      "large_house": 67,
+      "not_sure": 42
+    },
+    "heating_units_per_therm": {
+      "natural_gas": 1.0,
+      "heating_oil": 0.722,
+      "propane": 1.093
+    },
+    "miles_per_day": {
+      "source": "FHWA: average ≈ 13,500 miles per driver per year ≈ 37/day",
+      "rarely": 3,
+      "some": 10,
+      "commute": 25,
+      "a_lot": 50,
+      "not_sure": 37
+    }
+  }
+}
