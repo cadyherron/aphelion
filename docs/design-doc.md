@@ -3,12 +3,12 @@
 _Status: draft_
 
 ## Goals
-- Give someone a credible, sourced estimate of their annual footprint in under a minute.
+- Give the user a credible, sourced estimate of their annual footprint in under a minute.
 - Help them find their biggest levers through a conversational coach whose numbers are always computed, never generated.
 - Run on an open-weight model at near-zero idle cost.
 
 ## Non-goals
-- A complete lifecycle footprint. The scope is home energy, driving, flights and diet, so goods and services are excluded and totals will be lower than national per-capita averages.
+- A complete lifecycle footprint. The scope is home energy, driving, flights and diet. Goods and services are excluded and totals will be lower than national per-capita averages.
 - Accounts or saved sessions (v1 is stateless).
 
 ## System overview

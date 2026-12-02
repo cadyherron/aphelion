@@ -1,6 +1,6 @@
 # Aphelion
 
-Estimate your carbon footprint in under a minute, then talk to an AI coach about the changes that would matter most.
+Estimate your carbon footprint, then talk to an AI coach about the changes that would matter most.
 
 1. **Intake:** answer 5 questions or pick one of 3 personas
 2. **Estimate:** a deterministic calculator gives annual CO₂e by category, with every emission factor sourced
@@ -39,7 +39,20 @@ cd agent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev]'
 pytest
+
+# Run the API (any OpenAI-compatible endpoint: hosted open-weight provider or vLLM)
+export MODEL_BASE_URL=https://<provider>/v1 MODEL_API_KEY=... MODEL_NAME=<open-weight model id>
+uvicorn aphelion.api:app --reload --port 8080
 ```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /questions` | The 5 intake questions and their button options |
+| `GET /personas` | The 3 personas, each with an estimate |
+| `POST /intake` | `{answers}` → profile, assumptions and estimate |
+| `POST /estimate` | `{profile}` → annual kg CO₂e by category |
+| `POST /chat` | `{profile, assumptions, messages}` → coach reply and the tool calls it made |
+| `GET /healthz` | Liveness check |
 
 ## Docs
 
