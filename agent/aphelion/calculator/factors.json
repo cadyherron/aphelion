@@ -54,6 +54,29 @@
       "vegan": 1050
     }
   },
+  "us_average_benchmark": {
+    "note": "An average American's inputs, run through the same calculator so the comparison covers the same categories. Per person; approximate.",
+    "profile": {
+      "region": "US_AVG",
+      "household_size": 2.5,
+      "electricity_kwh_per_month": 860,
+      "heating_fuel": "natural_gas",
+      "heating_units_per_month": 42,
+      "vehicle": "gas_car",
+      "miles_per_day": 26,
+      "short_haul_flights": 1,
+      "long_haul_flights": 0,
+      "diet": "average"
+    },
+    "sources": {
+      "household_size": "US Census: ~2.5 people per household",
+      "electricity_kwh_per_month": "EIA: average residential ≈ 860 kWh/month",
+      "heating_units_per_month": "EIA RECS: typical space heating, natural gas as the most common fuel",
+      "miles_per_day": "FHWA: ~3.2 trillion vehicle-miles ÷ ~335M people ≈ 9,500 mi/person/yr ≈ 26/day",
+      "flights": "BTS/A4A: roughly one round trip per person per year",
+      "diet": "Scarborough et al. (2014) medium-meat diet"
+    }
+  },
   "typical_usage": {
     "note": "Used to turn intake button answers (and 'Not sure') into numbers. Approximate; refine against sources.",
     "electricity_kwh_per_month": {

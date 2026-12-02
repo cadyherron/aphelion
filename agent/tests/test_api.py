@@ -39,6 +39,12 @@ def test_intake_returns_profile_assumptions_and_estimate(client):
     assert body["estimate"]["total"] > 0
 
 
+def test_benchmark(client):
+    body = client.get("/benchmark").json()
+    assert body["label"] == "Average American"
+    assert body["estimate"]["total"] > 0
+
+
 def test_intake_rejects_bad_option(client):
     assert client.post("/intake", json={"answers": {"diet": "carnivore"}}).status_code == 422
 

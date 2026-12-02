@@ -15,6 +15,8 @@ class Settings:
     model_base_url: str = field(default_factory=lambda: os.environ.get("MODEL_BASE_URL", ""))
     model_api_key: str = field(default_factory=lambda: os.environ.get("MODEL_API_KEY", "not-needed"))
     model_name: str = field(default_factory=lambda: os.environ.get("MODEL_NAME", ""))
+    # Reasoning models spend tokens "thinking" before answering, so this must leave room for both.
+    model_max_tokens: int = field(default_factory=lambda: int(os.environ.get("MODEL_MAX_TOKENS", "4096")))
     model_timeout_s: float = field(default_factory=lambda: float(os.environ.get("MODEL_TIMEOUT_S", "60")))
     allowed_origins: List[str] = field(default_factory=lambda: _list("ALLOWED_ORIGINS", "http://localhost:5173"))
 

@@ -144,6 +144,11 @@ def estimate(p: Profile) -> Estimate:
     return Estimate(electricity=electricity, heating=heating, driving=driving, flights=flights, diet=diet)
 
 
+def us_average() -> Estimate:
+    """An average American's footprint for the same categories, from the same calculator."""
+    return estimate(Profile(**load_factors()["us_average_benchmark"]["profile"]))
+
+
 def simulate_change(p: Profile, change: Dict[str, Any]) -> Dict[str, Any]:
     """Apply a partial profile override and report the difference.
 

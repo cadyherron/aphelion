@@ -6,6 +6,8 @@ Estimate your carbon footprint, then talk to an AI coach about the changes that 
 2. **Estimate:** a deterministic calculator gives annual CO₂e by category, with every emission factor sourced
 3. **Coach:** an agent running on an open-weight model suggests changes and quantifies each one with the calculator. The LLM never does the arithmetic.
 
+> aph·​elion (noun) the point farthest from the sun in the path of an orbiting celestial body, such as a planet
+
 ## Architecture
 
 ```
@@ -43,6 +45,11 @@ pytest
 # Run the API (any OpenAI-compatible endpoint: hosted open-weight provider or vLLM)
 export MODEL_BASE_URL=https://<provider>/v1 MODEL_API_KEY=... MODEL_NAME=<open-weight model id>
 uvicorn aphelion.api:app --reload --port 8080
+```
+
+```sh
+# In another terminal: the web app (proxies /api → localhost:8080)
+cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
 | Endpoint | Purpose |

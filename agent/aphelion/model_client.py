@@ -7,10 +7,13 @@ them is a config change (MODEL_BASE_URL / MODEL_NAME), not a code change.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Protocol
 
 from .config import Settings
+
+log = logging.getLogger("aphelion.model")
 
 
 @dataclass
@@ -58,6 +61,7 @@ class OpenAICompatibleClient:
             max_retries=1,
         )
         self._model = settings.model_name
+        self._max_tokens = settings.model_max_tokens
 
     def complete(
         self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None
@@ -66,7 +70,7 @@ class OpenAICompatibleClient:
             "model": self._model,
             "messages": messages,
             "temperature": 0.2,
-            "max_tokens": 700,
+            "max_tokens": self._max_tokens,
         }
         if tools:
             kwargs["tools"] = tools
@@ -75,7 +79,15 @@ class OpenAICompatibleClient:
             resp = self._client.chat.completions.create(**kwargs)
         except Exception as e:  # network, timeout, 5xx, bad request
             raise ModelError(f"model call failed: {type(e).__name__}") from e
-        msg = resp.choices[0].message
+        choice = resp.choices[0]
+        msg = choice.message
+        if choice.finish_reason == "length":
+            # Usually a reasoning model that spent the whole budget thinking. Raise MODEL_MAX_TOKENS.
+            log.warning(
+                "model hit max_tokens=%d (completion_tokens=%s); reply may be empty or truncated",
+                self._max_tokens,
+                getattr(resp.usage, "completion_tokens", "?"),
+            )
         calls = [
             ToolCall(id=c.id, name=c.function.name, arguments=c.function.arguments or "{}")
             for c in (msg.tool_calls or [])

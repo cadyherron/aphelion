@@ -1,21 +1,34 @@
 """HTTP API. Stateless: the client sends the profile and conversation on every request."""
 
+import logging
 from functools import lru_cache
 from typing import Any, Dict, List, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from .agent_loop import run_agent
-from .calculator import PERSONAS, QUESTIONS, Profile, estimate, profile_from_answers
+from .calculator import PERSONAS, QUESTIONS, Profile, estimate, profile_from_answers, us_average
 from .config import get_settings
 from .model_client import ModelClient, ModelError, OpenAICompatibleClient
 
 MAX_TURNS = 20  # user + assistant messages per conversation
 MAX_MESSAGE_CHARS = 2000
 
+log = logging.getLogger("aphelion.api")
+
 app = FastAPI(title="Aphelion API", version="0.1.0")
+
+
+@app.exception_handler(RequestValidationError)
+async def log_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    # Log where validation failed (never the request body, which may contain user text).
+    log.warning("422 on %s: %s", request.url.path, [(e["loc"], e["msg"]) for e in exc.errors()])
+    return await request_validation_exception_handler(request, exc)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().allowed_origins,
@@ -100,6 +113,12 @@ def personas() -> List[Dict[str, Any]]:
         }
         for pid, p in PERSONAS.items()
     ]
+
+
+@app.get("/benchmark")
+def benchmark() -> Dict[str, Any]:
+    """Average American footprint for the same categories Aphelion covers."""
+    return {"label": "Average American", "estimate": us_average().to_dict()}
 
 
 @app.post("/intake")

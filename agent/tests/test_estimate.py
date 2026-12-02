@@ -45,6 +45,15 @@ def test_personas_are_plausible():
         assert 3_000 < estimate(p["profile"]).total < 20_000
 
 
+def test_us_average_benchmark():
+    from aphelion.calculator import us_average
+
+    avg = us_average()
+    # Same 5 categories only, so well below the ~15 t all-in US per-capita figure.
+    assert 6_000 < avg.total < 12_000
+    assert avg.driving > avg.flights
+
+
 def test_simulate_change_switching_to_ev_reduces_emissions():
     p = PERSONAS["suburban_commuter"]["profile"]
     result = simulate_change(p, {"vehicle": "ev"})

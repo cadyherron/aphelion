@@ -17,6 +17,14 @@ def test_plain_answer_without_tools():
     assert result.tool_calls == []
 
 
+def test_empty_model_reply_is_replaced():
+    from aphelion.agent_loop import EMPTY_REPLY
+
+    for empty in ("", "   ", None):
+        result = run_agent(ScriptedClient([text(empty)]), PROFILE, [], ASK)
+        assert result.reply == EMPTY_REPLY
+
+
 def test_tool_call_result_is_fed_back_to_model():
     client = ScriptedClient([tool_call("simulate_change", '{"vehicle": "ev"}'), text("Switching to an EV saves a lot.")])
     result = run_agent(client, PROFILE, [], ASK)
