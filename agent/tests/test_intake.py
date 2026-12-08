@@ -13,10 +13,22 @@ def test_five_questions_each_with_not_sure():
             assert NOT_SURE in [o["value"] for o in fld["options"]]
 
 
+def test_state_picker_lists_every_state():
+    region = next(f for q in QUESTIONS for f in q["fields"] if f["id"] == "region")
+    assert region["input"] == "search"
+    values = [o["value"] for o in region["options"]]
+    assert len(values) == 53  # 50 states + DC + PR + "Not sure"
+    assert values[-1] == NOT_SURE
+    labels = [o["label"] for o in region["options"][:-1]]
+    assert labels == sorted(labels)
+
+
 def test_button_labels_are_short():
-    # Long text belongs in `detail`, not on the button face.
+    # Long text belongs in `detail`, not on the button face. (Search pickers aren't buttons.)
     for q in QUESTIONS:
         for fld in q["fields"]:
+            if fld.get("input") == "search":
+                continue
             for o in fld["options"]:
                 assert len(o["label"]) <= 22, o
 

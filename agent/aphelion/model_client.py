@@ -27,6 +27,9 @@ class ToolCall:
 class AssistantMessage:
     content: Optional[str]
     tool_calls: List[ToolCall] = field(default_factory=list)
+    # Token usage reported by the provider. Output includes hidden reasoning tokens.
+    input_tokens: int = 0
+    output_tokens: int = 0
 
     def to_message(self) -> Dict[str, Any]:
         msg: Dict[str, Any] = {"role": "assistant", "content": self.content or ""}
@@ -100,4 +103,10 @@ class OpenAICompatibleClient:
             ToolCall(id=c.id, name=c.function.name, arguments=c.function.arguments or "{}")
             for c in (msg.tool_calls or [])
         ]
-        return AssistantMessage(content=msg.content, tool_calls=calls)
+        usage = resp.usage
+        return AssistantMessage(
+            content=msg.content,
+            tool_calls=calls,
+            input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+        )

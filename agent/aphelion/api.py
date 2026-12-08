@@ -12,7 +12,15 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from .agent_loop import run_agent
-from .calculator import PERSONAS, QUESTIONS, Profile, estimate, profile_from_answers, us_average
+from .calculator import (
+    PERSONAS,
+    QUESTIONS,
+    Profile,
+    estimate,
+    inference_footprint,
+    profile_from_answers,
+    us_average,
+)
 from .config import get_settings
 from .model_client import ModelClient, ModelError, ModelUnavailable, OpenAICompatibleClient
 from .ratelimit import RateLimiter, client_ip
@@ -176,4 +184,9 @@ def chat(
         raise HTTPException(status_code=503, detail=MSG_UNAVAILABLE)
     except ModelError as e:
         raise HTTPException(status_code=502, detail=str(e))
-    return {"reply": result.reply, "tool_calls": result.tool_calls}
+    return {
+        "reply": result.reply,
+        "tool_calls": result.tool_calls,
+        # This turn's cost of running the coach itself; the client sums turns for the whole chat.
+        "footprint": inference_footprint(result.output_tokens),
+    }

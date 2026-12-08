@@ -37,6 +37,9 @@ The person's current profile (annual, per person):
 class ChatResult:
     reply: str
     tool_calls: List[Dict[str, Any]] = field(default_factory=list)
+    # Summed across every model call in this turn (tool rounds included).
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 def _context(profile: Profile, assumptions: List[Dict[str, str]]) -> str:
@@ -62,16 +65,19 @@ def run_agent(
     ]
     tools = tool_specs()
     trace: List[Dict[str, Any]] = []
+    tokens_in = tokens_out = 0
 
     for round_ in range(MAX_TOOL_ROUNDS + 1):
         # On the final round, withhold tools so the model must answer in text.
         offer_tools = tools if round_ < MAX_TOOL_ROUNDS else None
         msg = client.complete(messages, offer_tools)
+        tokens_in += msg.input_tokens
+        tokens_out += msg.output_tokens
         if not msg.tool_calls:
             reply = (msg.content or "").strip()
             if not reply:  # models occasionally return an empty turn; never send that to the client
                 reply = EMPTY_REPLY
-            return ChatResult(reply=reply, tool_calls=trace)
+            return ChatResult(reply=reply, tool_calls=trace, input_tokens=tokens_in, output_tokens=tokens_out)
 
         messages.append(msg.to_message())
         for call in msg.tool_calls:
@@ -79,4 +85,9 @@ def run_agent(
             trace.append({"name": call.name, "arguments": call.arguments, "result": result})
             messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})
 
-    return ChatResult(reply="Sorry, I couldn't finish that. Could you rephrase?", tool_calls=trace)
+    return ChatResult(
+        reply="Sorry, I couldn't finish that. Could you rephrase?",
+        tool_calls=trace,
+        input_tokens=tokens_in,
+        output_tokens=tokens_out,
+    )

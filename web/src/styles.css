@@ -173,6 +173,45 @@ h3 { font-size: 15px; margin: 0 0 8px; }
   border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
 }
 
+/* Type-ahead picker (state question) */
+.search-select { position: relative; display: grid; gap: 10px; max-width: 420px; }
+.search-input {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
+}
+.search-input.has-value { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.search-results {
+  position: absolute; z-index: 10; top: 50px; left: 0; right: 0; margin: 0; padding: 4px;
+  list-style: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.search-results li { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.search-results li.active { background: var(--accent-soft); }
+.search-results li.selected { font-weight: 600; }
+.search-results .search-empty { color: var(--muted); cursor: default; }
+
+/* Coach: footprint of the chat itself */
+.chat-cost {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.info { position: relative; display: inline-flex; }
+.info-btn {
+  background: none; border: 0; padding: 0 2px; line-height: 1;
+  color: var(--muted); font-size: 15px;
+}
+.info-btn:hover { color: var(--accent); }
+.info-pop {
+  display: none; position: absolute; z-index: 10; right: 0; top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 32px));
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 12px; font-size: 13px; line-height: 1.45;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.info:hover .info-pop, .info:focus-within .info-pop, .info-pop.open { display: block; }
+.chat-cost strong { color: var(--text); font-weight: 600; }
+.chat-cost-label { text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; }
+
 @media (max-width: 480px) {
   .breakdown li { grid-template-columns: 72px 1fr auto; gap: 8px; }
   .msg { max-width: 100%; }

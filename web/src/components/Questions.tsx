@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, type Question } from "../api";
 import type { Footprint } from "../App";
+import SearchSelect from "./SearchSelect";
+
+const NOT_SURE = "not_sure";
 
 type Props = { onBack: () => void; onDone: (fp: Footprint) => void };
 
@@ -50,6 +53,16 @@ export default function Questions({ onBack, onDone }: Props) {
       {fields.map((f) => (
         <fieldset key={f.id} className="field">
           {q.fields.length > 1 && <legend>{f.label}</legend>}
+          {f.input === "search" ? (
+            <SearchSelect
+              label={f.label}
+              options={f.options.filter((o) => o.value !== NOT_SURE)}
+              notSure={f.options.find((o) => o.value === NOT_SURE)}
+              value={answers[f.id]}
+              placeholder={f.placeholder}
+              onChange={(v) => setAnswers({ ...answers, [f.id]: v })}
+            />
+          ) : (
           <div className="choices" role="radiogroup" aria-label={f.label}>
             {f.options.map((o) => {
               const selected = answers[f.id] === o.value;
@@ -58,7 +71,7 @@ export default function Questions({ onBack, onDone }: Props) {
                   key={o.value}
                   role="radio"
                   aria-checked={selected}
-                  className={`choice${selected ? " selected" : ""}${o.value === "not_sure" ? " unsure" : ""}`}
+                  className={`choice${selected ? " selected" : ""}${o.value === NOT_SURE ? " unsure" : ""}`}
                   onClick={() => setAnswers({ ...answers, [f.id]: o.value })}
                 >
                   <span>{o.label}</span>
@@ -67,6 +80,7 @@ export default function Questions({ onBack, onDone }: Props) {
               );
             })}
           </div>
+          )}
         </fieldset>
       ))}
 

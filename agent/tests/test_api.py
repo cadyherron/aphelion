@@ -113,6 +113,13 @@ def test_chat_round_trip(client):
     assert body["tool_calls"][0]["result"]["delta_kg_per_year"] == -2000
 
 
+def test_chat_returns_inference_footprint(client):
+    use_model([text("hi", output_tokens=2000)])
+    f = client.post("/chat", json=CHAT).json()["footprint"]
+    assert f["output_tokens"] == 2000
+    assert f["wh_low"] == pytest.approx(0.06) and f["wh_high"] == pytest.approx(0.3)
+
+
 def test_chat_requires_last_message_from_user(client):
     use_model([])
     msgs = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]

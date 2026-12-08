@@ -2,6 +2,12 @@ import type { Category } from "./api";
 
 export const tonnes = (kg: number) => `${(kg / 1000).toFixed(1)} t`;
 
+/** Small quantities with 2 significant figures: 0.0042, 0.31, 1.2, 15 */
+export function small(n: number): string {
+  if (n === 0) return "0";
+  if (n >= 10) return Math.round(n).toLocaleString();
+  return Number(n.toPrecision(2)).toString();
+}
 export const CATEGORY_LABEL: Record<Category, string> = {
   electricity: "Electricity",
   heating: "Heating",

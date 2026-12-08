@@ -15,9 +15,11 @@ class ScriptedClient:
         return self.script.pop(0)
 
 
-def tool_call(name: str, arguments: str, id: str = "call_1") -> AssistantMessage:
-    return AssistantMessage(content=None, tool_calls=[ToolCall(id=id, name=name, arguments=arguments)])
+def tool_call(name: str, arguments: str, id: str = "call_1", output_tokens: int = 0) -> AssistantMessage:
+    return AssistantMessage(
+        content=None, tool_calls=[ToolCall(id=id, name=name, arguments=arguments)], output_tokens=output_tokens
+    )
 
 
-def text(content: str) -> AssistantMessage:
-    return AssistantMessage(content=content)
+def text(content: Optional[str], output_tokens: int = 0) -> AssistantMessage:
+    return AssistantMessage(content=content, output_tokens=output_tokens)

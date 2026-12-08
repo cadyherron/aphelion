@@ -3,7 +3,14 @@
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "/api";
 
 export type Option = { value: string; label: string; detail?: string };
-export type Field = { id: string; label: string; options: Option[] };
+export type Field = {
+  id: string;
+  label: string;
+  options: Option[];
+  /** "search" = type-ahead picker (many options); default = button group. */
+  input?: "search";
+  placeholder?: string;
+};
 export type Question = { id: string; prompt: string; fields: Field[] };
 
 export type Profile = Record<string, unknown>;
@@ -15,7 +22,41 @@ export type Estimate = Record<Category, number> & { total: number };
 
 export type Persona = { id: string; label: string; blurb: string; profile: Profile; estimate: Estimate };
 
-export type ToolCall = { name: string; arguments: string; result: Record<string, unknown> };
+/** Footprint of running the coach model itself (ranges, per output token). */
+export type InferenceFootprint = {
+  output_tokens: number;
+  /** Midpoints of the ranges below; what the UI shows. */
+  wh: number;
+  co2e_g: number;
+  water_ml: number;
+  wh_low: number;
+  wh_high: number;
+  co2e_g_low: number;
+  co2e_g_high: number;
+  water_ml_low: number;
+  water_ml_high: number;
+};
+
+export const ZERO_FOOTPRINT: InferenceFootprint = {
+  output_tokens: 0,
+  wh: 0,
+  co2e_g: 0,
+  water_ml: 0,
+  wh_low: 0,
+  wh_high: 0,
+  co2e_g_low: 0,
+  co2e_g_high: 0,
+  water_ml_low: 0,
+  water_ml_high: 0,
+};
+
+export function addFootprints(a: InferenceFootprint, b: InferenceFootprint): InferenceFootprint {
+  const out = { ...a };
+  for (const k of Object.keys(out) as (keyof InferenceFootprint)[]) out[k] = a[k] + b[k];
+  return out;
+}
+
+export type ToolCall ={ name: string; arguments: string; result: Record<string, unknown> };
 export type ChatMessage = { role: "user" | "assistant"; content: string; toolCalls?: ToolCall[] };
 
 export class ApiError extends Error {
@@ -63,7 +104,7 @@ export const api = {
   intake: (answers: Record<string, string>) =>
     request<{ profile: Profile; assumptions: Assumption[]; estimate: Estimate }>("/intake", { answers }),
   chat: (profile: Profile, assumptions: Assumption[], messages: ChatMessage[]) =>
-    request<{ reply: string; tool_calls: ToolCall[] }>("/chat", {
+    request<{ reply: string; tool_calls: ToolCall[]; footprint: InferenceFootprint }>("/chat", {
       profile,
       assumptions,
       messages: messages.map(({ role, content }) => ({ role, content })),

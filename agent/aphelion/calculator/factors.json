@@ -1,16 +1,20 @@
 {
-  "version": "2026-12-02",
+  "version": "2026-12-08",
   "note": "Approximate values for a v1 estimator. Each entry cites its source; re-verify against the latest release before publishing numbers.",
   "electricity": {
     "unit": "kg CO2e per kWh",
-    "source": "EPA eGRID (state output emission rates, CO2e); verify against latest eGRID release",
+    "source": "EPA eGRID2023 (rev. 2, June 2025), Summary Table 3: state total output emission rates, CO2e (lb/MWh × 0.000453592). US_AVG is the U.S. total row.",
+    "note": "Generation-based state rates; states that import or export power differ somewhat from consumption. Line losses (~5%) not included.",
     "grid_intensity": {
-      "US_AVG": 0.373,
-      "CA": 0.19,
-      "NY": 0.21,
-      "TX": 0.37,
-      "WA": 0.09,
-      "WV": 0.83
+      "US_AVG": 0.3497, "AK": 0.3694, "AL": 0.3239, "AR": 0.4529, "AZ": 0.3126, "CA": 0.1791,
+      "CO": 0.4949, "CT": 0.2452, "DC": 0.1792, "DE": 0.3194, "FL": 0.3579, "GA": 0.3254,
+      "HI": 0.6326, "IA": 0.2876, "ID": 0.1424, "IL": 0.2152, "IN": 0.6647, "KS": 0.3326,
+      "KY": 0.7924, "LA": 0.3461, "MA": 0.3765, "MD": 0.2369, "ME": 0.1437, "MI": 0.3617,
+      "MN": 0.3413, "MO": 0.6598, "MS": 0.3757, "MT": 0.4826, "NC": 0.2841, "ND": 0.5887,
+      "NE": 0.4653, "NH": 0.1253, "NJ": 0.2133, "NM": 0.3509, "NV": 0.292, "NY": 0.2117,
+      "OH": 0.4846, "OK": 0.2943, "OR": 0.1655, "PA": 0.2939, "PR": 0.7024, "RI": 0.381,
+      "SC": 0.2542, "SD": 0.1522, "TN": 0.2999, "TX": 0.3498, "UT": 0.6447, "VA": 0.2448,
+      "VT": 0.0237, "WA": 0.1209, "WI": 0.5278, "WV": 0.8931, "WY": 0.8316
     },
     "avg_price_usd_per_kwh": {
       "value": 0.17,
@@ -52,6 +56,22 @@
       "average": 2060,
       "vegetarian": 1390,
       "vegan": 1050
+    }
+  },
+  "inference": {
+    "note": "Footprint of the coach's own LLM calls, per output token (reasoning tokens count as output). Ranges, because provider hardware, batching and location are not published.",
+    "wh_per_output_token": {
+      "low": 0.00003,
+      "high": 0.00015,
+      "source": "Estimate for batched production serving of this model class (0.03–0.15 Wh per 1,000 output tokens)"
+    },
+    "grid": {
+      "region": "US_AVG",
+      "source": "Provider data-center locations are not published; uses the US average grid intensity from electricity.grid_intensity"
+    },
+    "water_l_per_kwh": {
+      "value": 1.8,
+      "source": "LBNL US Data Center Energy Usage Report: ~1.8 L/kWh average on-site water usage effectiveness (WUE); excludes water used in electricity generation"
     }
   },
   "us_average_benchmark": {

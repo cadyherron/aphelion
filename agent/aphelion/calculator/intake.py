@@ -1,7 +1,8 @@
 """The 5 intake questions as clickable button groups, and the mapping from answers to a Profile.
 
 Each field renders as a row of buttons (single select). Options have a short
-`label` for the button face and an optional `detail` line underneath.
+`label` for the button face and an optional `detail` line underneath. A field
+with `"input": "search"` (the state question) renders as a type-ahead picker instead.
 
 Every question offers a "Not sure" option. Instead of failing or guessing silently,
 a "Not sure" answer (or a missing one) falls back to a typical value and is recorded
@@ -31,6 +32,28 @@ def _opt(value: str, label: str, detail: str = "") -> Dict[str, str]:
 
 NOT_SURE_OPT = _opt(NOT_SURE, "Not sure")
 
+STATE_NAMES: Dict[str, str] = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia",
+    "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois",
+    "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York",
+    "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon",
+    "PA": "Pennsylvania", "PR": "Puerto Rico", "RI": "Rhode Island", "SC": "South Carolina",
+    "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+    "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+
+
+def _region_options() -> List[Dict[str, str]]:
+    # Every state with a grid factor, alphabetical by name; "Not sure" (→ US average) last.
+    grid = load_factors()["electricity"]["grid_intensity"]
+    states = sorted((code for code in grid if code in STATE_NAMES), key=STATE_NAMES.__getitem__)
+    return [_opt(code, STATE_NAMES[code]) for code in states] + [_opt(NOT_SURE, "Not sure / outside the US")]
+
+
 QUESTIONS: List[Dict[str, Any]] = [
     {
         "id": "home",
@@ -38,20 +61,15 @@ QUESTIONS: List[Dict[str, Any]] = [
         "fields": [
             {
                 "id": "region",
-                "label": "Where do you live?",
-                "options": [
-                    _opt("CA", "California"),
-                    _opt("NY", "New York"),
-                    _opt("TX", "Texas"),
-                    _opt("WA", "Washington"),
-                    _opt("WV", "West Virginia"),
-                    _opt("US_AVG", "Elsewhere in the US"),
-                    NOT_SURE_OPT,
-                ],
+                "label": "Which state do you live in?",
+                # Too many options for buttons: the frontend renders a type-ahead picker.
+                "input": "search",
+                "placeholder": "Start typing your state…",
+                "options": _region_options(),
             },
             {
                 "id": "household_size",
-                "label": "How many people live there?",
+                "label": "How many people live in your household?",
                 "options": [_opt("1", "Just me"), _opt("2", "2"), _opt("3", "3"), _opt("4", "4"), _opt("5", "5 or more"), NOT_SURE_OPT],
             },
             {
@@ -59,7 +77,7 @@ QUESTIONS: List[Dict[str, Any]] = [
                 "label": "What kind of home?",
                 "options": [
                     _opt("apartment", "Apartment / condo"),
-                    _opt("small_house", "Small or medium house"),
+                    _opt("small_house", "Small / medium house"),
                     _opt("large_house", "Large house"),
                     NOT_SURE_OPT,
                 ],

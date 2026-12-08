@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, ApiError, type ChatMessage, type ToolCall } from "../api";
+import {
+  addFootprints,
+  api,
+  ApiError,
+  ZERO_FOOTPRINT,
+  type ChatMessage,
+  type InferenceFootprint,
+  type ToolCall,
+} from "../api";
 import type { Footprint } from "../App";
-import { describeChange, tonnes } from "../format";
+import { describeChange, small, tonnes } from "../format";
 import RichText from "./RichText";
 
 const MAX_MESSAGES = 20; // mirrors the API's turn cap
@@ -32,8 +40,55 @@ function Calculations({ calls }: { calls: ToolCall[] }) {
   );
 }
 
+const METHOD_NOTE =
+  "Energy, emissions, and water used to run this conversation's AI model. Estimated from output tokens, " +
+  "including hidden reasoning. Midpoint of 0.03–0.15 Wh per 1,000 tokens, " +
+  "US-average grid (0.35 g CO₂e/Wh, EPA eGRID2023), and ~1.8 L of data-center cooling water per kWh.";
+
+/** ⓘ button with a popover: opens on hover, keyboard focus, or tap; Escape closes. */
+function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="info" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button
+        type="button"
+        className="info-btn"
+        aria-label="How is this calculated?"
+        aria-expanded={open}
+        aria-describedby="chat-cost-note"
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setOpen(false)}
+      >
+        ⓘ
+      </button>
+      <span id="chat-cost-note" role="tooltip" className={`info-pop${open ? " open" : ""}`}>
+        {text}
+      </span>
+    </span>
+  );
+}
+
+function ChatCost({ f }: { f: InferenceFootprint }) {
+  return (
+    <div className="chat-cost">
+      <span className="chat-cost-label">This chat</span>
+      <span>
+        <strong>{small(f.wh)}</strong> Wh
+      </span>
+      <span>
+        <strong>{small(f.co2e_g)}</strong> g CO₂e
+      </span>
+      <span>
+        <strong>{small(f.water_ml)}</strong> mL water
+      </span>
+      <InfoTip text={METHOD_NOTE} />
+    </div>
+  );
+}
+
 export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [chatCost, setChatCost] = useState<InferenceFootprint>(ZERO_FOOTPRINT);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +113,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
     try {
       const r = await api.chat(fp.profile, fp.assumptions, next);
       setMessages([...next, { role: "assistant", content: r.reply, toolCalls: r.tool_calls }]);
+      setChatCost((c) => addFootprints(c, r.footprint));
     } catch (e) {
       setError(
         e instanceof ApiError && e.isFriendly
@@ -82,9 +138,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
         <button className="link" onClick={onBack}>
           ← Breakdown
         </button>
-        <span>
-          {fp.source}: <strong>{tonnes(fp.estimate.total)}</strong> CO₂e/yr
-        </span>
+        <ChatCost f={chatCost} />
       </div>
 
       <div className="messages" aria-live="polite">
