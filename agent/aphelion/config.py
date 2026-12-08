@@ -18,6 +18,9 @@ class Settings:
     # Reasoning models spend tokens "thinking" before answering, so this must leave room for both.
     model_max_tokens: int = field(default_factory=lambda: int(os.environ.get("MODEL_MAX_TOKENS", "4096")))
     model_timeout_s: float = field(default_factory=lambda: float(os.environ.get("MODEL_TIMEOUT_S", "60")))
+    # Guardrails on the paid /chat endpoint (see ratelimit.py).
+    chats_per_ip_per_minute: int = field(default_factory=lambda: int(os.environ.get("CHATS_PER_IP_PER_MINUTE", "10")))
+    daily_chat_limit: int = field(default_factory=lambda: int(os.environ.get("DAILY_CHAT_LIMIT", "200")))
     allowed_origins: List[str] = field(default_factory=lambda: _list("ALLOWED_ORIGINS", "http://localhost:5173"))
 
 

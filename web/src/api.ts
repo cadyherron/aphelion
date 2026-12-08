@@ -18,6 +18,20 @@ export type Persona = { id: string; label: string; blurb: string; profile: Profi
 export type ToolCall = { name: string; arguments: string; result: Record<string, unknown> };
 export type ChatMessage = { role: "user" | "assistant"; content: string; toolCalls?: ToolCall[] };
 
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public detail: string,
+  ) {
+    super(`${status}: ${detail}`);
+  }
+
+  /** Errors whose detail is a user-facing message (rate limits, coach unavailable). */
+  get isFriendly(): boolean {
+    return this.status === 429 || this.status === 503;
+  }
+}
+
 async function request<T>(path: string, body?: unknown): Promise<T> {
   const resp = await fetch(`${BASE}${path}`, {
     method: body === undefined ? "GET" : "POST",
@@ -37,7 +51,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
-    throw new Error(`${resp.status}: ${detail}`);
+    throw new ApiError(resp.status, detail);
   }
   return resp.json() as Promise<T>;
 }

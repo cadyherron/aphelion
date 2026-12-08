@@ -42,6 +42,10 @@ class ModelError(RuntimeError):
     pass
 
 
+class ModelUnavailable(ModelError):
+    """The provider refused for account reasons: out of credits (402) or rate limited (429)."""
+
+
 class ModelClient(Protocol):
     def complete(
         self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None
@@ -77,7 +81,11 @@ class OpenAICompatibleClient:
             kwargs["tool_choice"] = "auto"
         try:
             resp = self._client.chat.completions.create(**kwargs)
-        except Exception as e:  # network, timeout, 5xx, bad request
+        except Exception as e:  # network, timeout, 4xx/5xx
+            status = getattr(e, "status_code", None)
+            if status in (402, 429):
+                log.error("model provider refused request: HTTP %s (402 = out of credits)", status)
+                raise ModelUnavailable(f"provider returned {status}") from e
             raise ModelError(f"model call failed: {type(e).__name__}") from e
         choice = resp.choices[0]
         msg = choice.message

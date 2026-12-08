@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, type ChatMessage, type ToolCall } from "../api";
+import { api, ApiError, type ChatMessage, type ToolCall } from "../api";
 import type { Footprint } from "../App";
 import { describeChange, tonnes } from "../format";
 import RichText from "./RichText";
@@ -59,7 +59,11 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
       const r = await api.chat(fp.profile, fp.assumptions, next);
       setMessages([...next, { role: "assistant", content: r.reply, toolCalls: r.tool_calls }]);
     } catch (e) {
-      setError((e as Error).message);
+      setError(
+        e instanceof ApiError && e.isFriendly
+          ? e.detail
+          : `Couldn't reach the coach (${(e as Error).message}). Try again.`,
+      );
       setMessages(messages); // roll back so they can retry
       setDraft(content);
     } finally {
@@ -105,7 +109,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
             <div className="bubble typing">Running the numbers…</div>
           </div>
         )}
-        {error && <p className="error">Couldn't reach the coach ({error}). Try again.</p>}
+        {error && <p className="error">{error}</p>}
         <div ref={endRef} />
       </div>
 

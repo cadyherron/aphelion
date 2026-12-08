@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field, field_validator
 from .agent_loop import run_agent
 from .calculator import PERSONAS, QUESTIONS, Profile, estimate, profile_from_answers, us_average
 from .config import get_settings
-from .model_client import ModelClient, ModelError, OpenAICompatibleClient
+from .model_client import ModelClient, ModelError, ModelUnavailable, OpenAICompatibleClient
+from .ratelimit import RateLimiter, client_ip
 
 MAX_TURNS = 20  # user + assistant messages per conversation
 MAX_MESSAGE_CHARS = 2000
@@ -29,6 +30,8 @@ async def log_validation_error(request: Request, exc: RequestValidationError) ->
     # Log where validation failed (never the request body, which may contain user text).
     log.warning("422 on %s: %s", request.url.path, [(e["loc"], e["msg"]) for e in exc.errors()])
     return await request_validation_exception_handler(request, exc)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().allowed_origins,
@@ -88,6 +91,18 @@ def get_model_client() -> ModelClient:
         raise HTTPException(status_code=503, detail=f"model not configured: {e}")
 
 
+@lru_cache(maxsize=1)
+def get_rate_limiter() -> RateLimiter:
+    s = get_settings()
+    return RateLimiter(per_ip_per_minute=s.chats_per_ip_per_minute, daily_limit=s.daily_chat_limit)
+
+
+# User-facing messages (shown as-is by the web app).
+MSG_PER_IP = "You're sending messages quickly. Please wait a minute and try again."
+MSG_DAILY = "The coach has reached its daily limit. Please come back tomorrow."
+MSG_UNAVAILABLE = "The coach is resting right now. Please try again later."
+
+
 # ---------- routes ----------
 
 
@@ -136,11 +151,29 @@ def estimate_route(req: EstimateRequest) -> Dict[str, Any]:
 
 
 @app.post("/chat")
-def chat(req: ChatRequest, client: ModelClient = Depends(get_model_client)) -> Dict[str, Any]:
-    profile = _profile(req.profile)
+def chat(
+    req: ChatRequest,
+    request: Request,
+    client: ModelClient = Depends(get_model_client),
+    limiter: RateLimiter = Depends(get_rate_limiter),
+) -> Dict[str, Any]:
+    profile = _profile(req.profile)  # validate before counting against limits
+
+    ip = client_ip(request.headers.get("x-forwarded-for"), request.client.host if request.client else None)
+    rejection = limiter.check(ip)
+    if rejection:
+        log.warning("chat rate-limited (%s), retry in %ss", rejection.reason, rejection.retry_after_s)
+        raise HTTPException(
+            status_code=429,
+            detail=MSG_DAILY if rejection.reason == "daily" else MSG_PER_IP,
+            headers={"Retry-After": str(rejection.retry_after_s)},
+        )
+
     history = [m.model_dump() for m in req.messages]
     try:
         result = run_agent(client, profile, req.assumptions, history)
+    except ModelUnavailable:
+        raise HTTPException(status_code=503, detail=MSG_UNAVAILABLE)
     except ModelError as e:
         raise HTTPException(status_code=502, detail=str(e))
     return {"reply": result.reply, "tool_calls": result.tool_calls}

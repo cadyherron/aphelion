@@ -39,6 +39,15 @@ export default function Start({ onQuestions, onPersona }: Props) {
         ))}
         {!personas && !error && <p className="muted">Loading…</p>}
       </div>
+      <blockquote className="etymology">
+        <p className="etymology-head">
+          <span className="etymology-word">aph·​elion</span>
+          <span className="etymology-pos">noun</span>
+        </p>
+        <p className="etymology-def">
+          The point farthest from the Sun in the path of an orbiting celestial body, such as a planet.
+        </p>
+      </blockquote>
     </section>
   );
 }

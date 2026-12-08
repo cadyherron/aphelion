@@ -68,6 +68,26 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
 
 /* Start */
+.etymology {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 32px 0 0;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.etymology p { margin: 0; }
+.etymology-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.etymology-word { font-weight: 600; font-style: normal; color: var(--text); letter-spacing: 0.02em; }
+.etymology-pos {
+  font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.etymology-def { color: var(--muted); margin: 0; }
 .divider { text-align: center; color: var(--muted); margin: 28px 0 16px; font-size: 14px; }
 .personas { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .persona {

@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (gitignored).
+project_id         = "aphelion-516518"
+billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+model_name         = "MiniMaxAI/MiniMax-M3.1-Flash"
+# api_key_providers = ["together", "groq"]   # one <provider>-api-key secret each
+# model_provider    = "together"             # or "none" for self-hosted vLLM
+# model_base_url    = "https://api.together.xyz/v1"
+# budget_usd       = 50
+# max_instances    = 2

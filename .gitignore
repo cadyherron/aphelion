@@ -16,6 +16,8 @@ dist/
 *.tfvars
 !*.tfvars.example
 crash.log
+tfplan
+*.tfplan
 
 # Secrets / env
 .env

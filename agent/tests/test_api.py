@@ -1,8 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from aphelion.api import MAX_TURNS, app, get_model_client
+from aphelion.api import MAX_TURNS, MSG_DAILY, MSG_PER_IP, MSG_UNAVAILABLE, app, get_model_client, get_rate_limiter
 from aphelion.calculator import PERSONAS
+from aphelion.model_client import ModelUnavailable
+from aphelion.ratelimit import RateLimiter
 
 from fakes import ScriptedClient, text, tool_call
 
@@ -11,8 +13,53 @@ PROFILE = PERSONAS["city_renter"]["profile"].to_dict()
 
 @pytest.fixture
 def client():
+    # Fresh, generous limiter per test so tests don't share rate-limit state.
+    app.dependency_overrides[get_rate_limiter] = lambda: RateLimiter(per_ip_per_minute=100, daily_limit=1000)
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+CHAT = {"profile": PROFILE, "messages": [{"role": "user", "content": "hi"}]}
+
+
+def test_chat_per_ip_rate_limit(client):
+    limiter = RateLimiter(per_ip_per_minute=2, daily_limit=1000)
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    use_model([text("a"), text("b")])
+    assert client.post("/chat", json=CHAT).status_code == 200
+    assert client.post("/chat", json=CHAT).status_code == 200
+    resp = client.post("/chat", json=CHAT)
+    assert resp.status_code == 429
+    assert resp.json()["detail"] == MSG_PER_IP
+    assert int(resp.headers["retry-after"]) > 0
+
+
+def test_chat_daily_limit(client):
+    limiter = RateLimiter(per_ip_per_minute=100, daily_limit=1)
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    use_model([text("a")])
+    assert client.post("/chat", json=CHAT).status_code == 200
+    resp = client.post("/chat", json=CHAT, headers={"x-forwarded-for": "198.51.100.7"})
+    assert resp.status_code == 429 and resp.json()["detail"] == MSG_DAILY
+
+
+def test_invalid_chat_does_not_consume_limit(client):
+    limiter = RateLimiter(per_ip_per_minute=1, daily_limit=1000)
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    use_model([text("ok")])
+    bad = {"profile": {"region": "Mars"}, "messages": [{"role": "user", "content": "hi"}]}
+    assert client.post("/chat", json=bad).status_code == 422
+    assert client.post("/chat", json=CHAT).status_code == 200
+
+
+def test_provider_out_of_credits_is_friendly_503(client):
+    class Broke:
+        def complete(self, messages, tools=None):
+            raise ModelUnavailable("provider returned 402")
+
+    app.dependency_overrides[get_model_client] = lambda: Broke()
+    resp = client.post("/chat", json=CHAT)
+    assert resp.status_code == 503 and resp.json()["detail"] == MSG_UNAVAILABLE
 
 
 def use_model(script):
