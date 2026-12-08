@@ -4,6 +4,7 @@ import Start from "./components/Start";
 import Questions from "./components/Questions";
 import Results from "./components/Results";
 import Coach from "./components/Coach";
+import About from "./components/About";
 
 export type Footprint = { profile: Profile; estimate: Estimate; assumptions: Assumption[]; source: string };
 
@@ -11,6 +12,7 @@ type Step = { name: "start" } | { name: "questions" } | { name: "results"; fp: F
 
 export default function App() {
   const [step, setStep] = useState<Step>({ name: "start" });
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   return (
     <div className="app">
@@ -18,7 +20,12 @@ export default function App() {
         <button className="wordmark" onClick={() => setStep({ name: "start" })}>
           Aphelion
         </button>
+        <button className="nav-link" onClick={() => setAboutOpen(true)} aria-haspopup="dialog">
+          About
+        </button>
       </header>
+      {/* A dialog, not a page, so opening it never loses an in-progress chat. */}
+      <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <main>
         {step.name === "start" && (
           <Start onQuestions={() => setStep({ name: "questions" })} onPersona={(fp) => setStep({ name: "results", fp })} />

@@ -64,3 +64,4 @@ cd web && npm install && npm run dev   # http://localhost:5173
 ## Docs
 
 - [Design doc](docs/design-doc.md)
+- [Architecture decision records](docs/adr/)

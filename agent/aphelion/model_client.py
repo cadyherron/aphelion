@@ -30,6 +30,8 @@ class AssistantMessage:
     # Token usage reported by the provider. Output includes hidden reasoning tokens.
     input_tokens: int = 0
     output_tokens: int = 0
+    # True when the provider stopped at max_tokens (usually: a reasoning model spent it all thinking).
+    truncated: bool = False
 
     def to_message(self) -> Dict[str, Any]:
         msg: Dict[str, Any] = {"role": "assistant", "content": self.content or ""}
@@ -109,4 +111,5 @@ class OpenAICompatibleClient:
             tool_calls=calls,
             input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
             output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+            truncated=choice.finish_reason == "length",
         )

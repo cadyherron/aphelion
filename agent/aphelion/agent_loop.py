@@ -13,6 +13,14 @@ from .tools import run_tool, tool_specs
 MAX_TOOL_ROUNDS = 4
 EMPTY_REPLY = "Sorry, I lost my train of thought. Could you ask that again?"
 
+# Sent (with tools withheld) when the model hits max_tokens mid-thought, to get an answer
+# from what's already computed instead of failing.
+WRAP_UP = (
+    "You've run out of thinking time. Reply to the person now in at most 6 sentences, using only "
+    "tool results already in this conversation. If part of the question can't be calculated with "
+    "the tools, say so briefly and name a published source they could look at."
+)
+
 SYSTEM_PROMPT = """You are Aphelion, a friendly, practical climate coach.
 You help one person find the changes that would cut their carbon footprint the most.
 
@@ -27,6 +35,16 @@ Rules:
 - Respect the person's situation; suggest realistic steps (e.g. fewer flights, not "never fly").
 - If an estimate relies on assumptions, say so briefly and invite them to correct it.
 - Stay on topic: personal carbon footprint, energy, transport, food and related policy.
+
+When the tools can't fully answer (they only cover yearly operating emissions: no manufacturing or
+"embodied" emissions, no costs, no specific product models):
+- Say in one sentence what the tools don't cover.
+- You may give published figures as context (name the source, say they're approximate), but don't
+  combine them with tool results into new numbers about this person.
+- Offer what you CAN calculate, and answer. Decide quickly; don't deliberate over wording.
+
+If the person mentions something that differs from their profile (e.g. they say they own a car but
+the profile has none), say which assumption you used, or ask for the missing detail in one question.
 
 The person's current profile (annual, per person):
 {context}
@@ -73,6 +91,13 @@ def run_agent(
         msg = client.complete(messages, offer_tools)
         tokens_in += msg.input_tokens
         tokens_out += msg.output_tokens
+        if msg.truncated:
+            # Out of tokens mid-thought (any partial tool calls are unusable). One bounded retry,
+            # tools off, asking for an answer from what's already computed.
+            msg = client.complete([*messages, {"role": "system", "content": WRAP_UP}], None)
+            tokens_in += msg.input_tokens
+            tokens_out += msg.output_tokens
+            msg.tool_calls = []
         if not msg.tool_calls:
             reply = (msg.content or "").strip()
             if not reply:  # models occasionally return an empty turn; never send that to the client

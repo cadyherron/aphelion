@@ -25,6 +25,34 @@ def test_empty_model_reply_is_replaced():
         assert result.reply == EMPTY_REPLY
 
 
+def test_truncated_turn_gets_one_wrap_up_call_without_tools():
+    from aphelion.agent_loop import WRAP_UP
+    from aphelion.model_client import AssistantMessage
+
+    cut_off = AssistantMessage(content=None, output_tokens=4096, truncated=True)
+    client = ScriptedClient(
+        [tool_call("simulate_change", '{"vehicle": "ev"}', output_tokens=500), cut_off, text("Short answer.", output_tokens=200)]
+    )
+    result = run_agent(client, PROFILE, [], ASK)
+    assert result.reply == "Short answer."
+    assert result.output_tokens == 500 + 4096 + 200
+    wrap = client.calls[-1]
+    assert wrap["tools"] is None
+    assert wrap["messages"][-1] == {"role": "system", "content": WRAP_UP}
+    # The tool result from the earlier round is still in context for the wrap-up.
+    assert any(m.get("role") == "tool" for m in wrap["messages"])
+
+
+def test_truncated_wrap_up_that_is_also_empty_falls_back():
+    from aphelion.agent_loop import EMPTY_REPLY
+    from aphelion.model_client import AssistantMessage
+
+    cut_off = AssistantMessage(content=None, truncated=True)
+    client = ScriptedClient([cut_off, AssistantMessage(content="", truncated=True)])
+    assert run_agent(client, PROFILE, [], ASK).reply == EMPTY_REPLY
+    assert len(client.calls) == 2  # bounded: no retry loop
+
+
 def test_tool_call_result_is_fed_back_to_model():
     client = ScriptedClient([tool_call("simulate_change", '{"vehicle": "ev"}'), text("Switching to an EV saves a lot.")])
     result = run_agent(client, PROFILE, [], ASK)
