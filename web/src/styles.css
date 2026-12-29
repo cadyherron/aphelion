@@ -169,8 +169,8 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .assumptions ul { margin: 0 0 10px; padding-left: 18px; color: var(--muted); font-size: 14px; }
 
 /* Coach */
-.coach { display: flex; flex-direction: column; min-height: calc(100vh - 80px); }
-.coach-summary {
+.agent { display: flex; flex-direction: column; min-height: calc(100vh - 80px); }
+.agent-summary {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
 }

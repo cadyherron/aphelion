@@ -3,7 +3,7 @@
 data/
   emission_factors.json  published science: grid, fuels, vehicles, flights, diet
   assumptions.json       product decisions: what "Small house" or "Not sure" means, US-average inputs
-  inference.json         footprint of the coach's own model calls
+  inference.json         footprint of Aphelion's own model calls
   sources.json           bibliography; every factor cites one of these by id
 
 Every number has the same shape: value + unit + confidence (+ source, + note).

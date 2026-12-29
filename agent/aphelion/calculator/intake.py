@@ -6,7 +6,7 @@ with `"input": "search"` (the state question) renders as a type-ahead picker ins
 
 Every question offers a "Not sure" option. Instead of failing or guessing silently,
 a "Not sure" answer (or a missing one) falls back to a typical value and is recorded
-in `assumptions` so the UI and the coach can tell the user what was assumed and
+in `assumptions` so the UI and the agent can tell the user what was assumed and
 invite them to refine it.
 
 This module is the single source of truth for the options: the API serves

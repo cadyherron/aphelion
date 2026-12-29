@@ -1,4 +1,4 @@
-"""Run the coach eval cases against one or more model profiles and summarize.
+"""Run the agent eval cases against one or more model profiles and summarize.
 
     cd agent && source .venv/bin/activate
     set -a && . ./.env && set +a

@@ -124,7 +124,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
       setError(
         e instanceof ApiError && e.isFriendly
           ? e.detail
-          : `Couldn't reach the coach (${(e as Error).message}). Try again.`,
+          : `Couldn't reach Aphelion (${(e as Error).message}). Try again.`,
       );
       setMessages(messages); // roll back so they can retry
       setDraft(content);
@@ -139,8 +139,8 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
   }
 
   return (
-    <section className="coach">
-      <div className="coach-summary">
+    <section className="agent">
+      <div className="agent-summary">
         <button className="link" onClick={onBack}>
           ← Breakdown
         </button>
@@ -178,7 +178,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={atLimit ? "Conversation limit reached. Start over to keep going." : "Ask your coach…"}
+          placeholder={atLimit ? "Conversation limit reached. Start over to keep going." : "Ask Aphelion…"}
           maxLength={2000}
           disabled={pending || atLimit}
           aria-label="Message"

@@ -1,4 +1,4 @@
-"""Scores one coach reply against an eval case. Pure functions: no network, unit-tested."""
+"""Scores one agent reply against an eval case. Pure functions: no network, unit-tested."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _NUMBER = re.compile(
     rf"(?<![\w.])(\d{{1,3}}(?:[{_SEP}]\d{{3}})+|\d+(?:\.\d+)?)\s*(kg|tonnes?|tons?|t(?![a-z])|%|percent)",
     re.IGNORECASE,
 )
-# Published context is allowed when it names its source (the coach prompt permits this for questions
+# Published context is allowed when it names its source (the agent prompt permits this for questions
 # the calculator can't answer); such figures are reported separately, not counted as made up.
 _SOURCE_WORDS = ("iea", "icct", "epa", "egrid", "greet", "argonne", "desnz", "ipcc", "lbnl",
                  "lawrence berkeley", "international energy agency", "eia", "our world in data")
@@ -93,7 +93,7 @@ def _shares(breakdown: Dict[str, float]) -> Iterable[float]:
 
 
 def allowed_values(profile: Profile, tool_results: List[Dict[str, Any]]) -> Dict[str, Set[float]]:
-    """Numbers the coach may state: tool results, the context it was given (its estimate and the
+    """Numbers the agent may state: tool results, the context it was given (its estimate and the
     US average), plus trivial derivations (category before−after, category share of total)."""
     kg: Set[float] = set()
     pct: Set[float] = set()

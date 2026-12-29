@@ -1,6 +1,6 @@
 # Aphelion
 
-Estimate your carbon footprint, then talk to an AI coach about the changes that would matter most.
+Estimate your carbon footprint, then talk to an AI agent about the changes that would matter most.
 
 1. **Intake:** answer 5 questions or pick one of 3 personas
 2. **Estimate:** a deterministic calculator gives annual CO₂e by category, with every emission factor sourced
@@ -56,12 +56,12 @@ cd web && npm install && npm run dev   # http://localhost:5173
 | `GET /personas` | The 3 personas, each with an estimate |
 | `POST /intake` | `{answers}` → profile, assumptions and estimate |
 | `POST /estimate` | `{profile}` → annual kg CO₂e by category |
-| `POST /chat` | `{profile, assumptions, messages}` → coach reply and the tool calls it made |
+| `POST /chat` | `{profile, assumptions, messages}` → agent reply and the tool calls it made |
 | `GET /healthz` | Liveness check |
 
 ## Evals
 
-20 coach questions, each with checks (right tool call, stays on topic, no made-up numbers: every kg/t/% figure must match a calculator result), run against any model profiles:
+20 agent questions, each with checks (right tool call, stays on topic, no made-up numbers: every kg/t/% figure must match a calculator result), run against any model profiles:
 
 ```sh
 cd agent && source .venv/bin/activate && set -a && . ./.env && set +a

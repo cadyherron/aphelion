@@ -1,4 +1,4 @@
-"""The coaching agent: a bounded tool-calling loop over a stateless conversation."""
+"""The Aphelion agent: a bounded tool-calling loop over a stateless conversation."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ WRAP_UP = (
     "the tools, say so briefly and name a published source they could look at."
 )
 
-SYSTEM_PROMPT = """You are Aphelion, a friendly, practical climate coach.
+SYSTEM_PROMPT = """You are Aphelion, a friendly, practical climate agent.
 You help one person find the changes that would cut their carbon footprint the most.
 
 Rules:

@@ -16,7 +16,7 @@ export default function Start({ onQuestions, onPersona }: Props) {
   return (
     <section className="start">
       <h1>What's your carbon footprint, and how can you shrink it?</h1>
-      <p className="lede">Get an estimate in under a minute, then talk it through with a coach.</p>
+      <p className="lede">Get an estimate in under a minute, then talk it through with an agent.</p>
 
       <button className="primary big" onClick={onQuestions}>
         Answer 5 quick questions

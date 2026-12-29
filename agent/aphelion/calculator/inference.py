@@ -1,4 +1,4 @@
-"""Footprint of the coach's own model calls: energy, CO2e and water, as low–high ranges."""
+"""Footprint of the agent's own model calls: energy, CO2e and water, as low–high ranges."""
 
 from __future__ import annotations
 

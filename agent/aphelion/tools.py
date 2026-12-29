@@ -1,4 +1,4 @@
-"""Tools the coach can call. All numbers the coach states must come from here."""
+"""Tools the agent can call. All numbers the agent states must come from here."""
 
 from __future__ import annotations
 

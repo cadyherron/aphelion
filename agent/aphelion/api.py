@@ -109,8 +109,8 @@ def get_rate_limiter() -> RateLimiter:
 
 # User-facing messages (shown as-is by the web app).
 MSG_PER_IP = "You're sending messages quickly. Please wait a minute and try again."
-MSG_DAILY = "The coach has reached its daily limit. Please come back tomorrow."
-MSG_UNAVAILABLE = "The coach is resting right now. Please try again later."
+MSG_DAILY = "Aphelion has reached its daily limit. Please come back tomorrow."
+MSG_UNAVAILABLE = "Aphelion is resting right now. Please try again later."
 
 
 # ---------- routes ----------
@@ -123,7 +123,7 @@ def healthz() -> Dict[str, str]:
 
 @app.get("/model")
 def model() -> Dict[str, str]:
-    """Which model answers in the coach (shown in the UI). Public labels only, no endpoint or key."""
+    """Which model answers in the agent (shown in the UI). Public labels only, no endpoint or key."""
     try:
         return get_profile(get_settings().model_profile).public()
     except KeyError as e:
@@ -199,6 +199,6 @@ def chat(
     return {
         "reply": result.reply,
         "tool_calls": result.tool_calls,
-        # This turn's cost of running the coach itself; the client sums turns for the whole chat.
+        # This turn's cost of running the agent itself; the client sums turns for the whole chat.
         "footprint": inference_footprint(result.output_tokens),
     }

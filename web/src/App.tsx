@@ -13,7 +13,7 @@ type Step =
   | { name: "start" }
   | { name: "questions"; answers?: Answers }
   | { name: "results"; fp: Footprint }
-  | { name: "coach"; fp: Footprint };
+  | { name: "agent"; fp: Footprint };
 
 export default function App() {
   const [step, setStep] = useState<Step>({ name: "start" });
@@ -45,12 +45,12 @@ export default function App() {
         {step.name === "results" && (
           <Results
             fp={step.fp}
-            onCoach={() => setStep({ name: "coach", fp: step.fp })}
+            onCoach={() => setStep({ name: "agent", fp: step.fp })}
             onRefine={() => setStep({ name: "questions", answers: step.fp.answers })}
             onRestart={() => setStep({ name: "start" })}
           />
         )}
-        {step.name === "coach" && <Coach fp={step.fp} onBack={() => setStep({ name: "results", fp: step.fp })} />}
+        {step.name === "agent" && <Coach fp={step.fp} onBack={() => setStep({ name: "results", fp: step.fp })} />}
       </main>
     </div>
   );

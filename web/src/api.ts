@@ -23,7 +23,7 @@ export type Estimate = Record<Category, number> & { total: number };
 export type Answers = Record<string, string>;
 export type Persona = { id: string; label: string; blurb: string; answers: Answers; profile: Profile; estimate: Estimate };
 
-/** Footprint of running the coach model itself (ranges, per output token). */
+/** Footprint of running the agent model itself (ranges, per output token). */
 export type InferenceFootprint = {
   output_tokens: number;
   /** Midpoints of the ranges below; what the UI shows. */
@@ -68,7 +68,7 @@ export class ApiError extends Error {
     super(`${status}: ${detail}`);
   }
 
-  /** Errors whose detail is a user-facing message (rate limits, coach unavailable). */
+  /** Errors whose detail is a user-facing message (rate limits, agent unavailable). */
   get isFriendly(): boolean {
     return this.status === 429 || this.status === 503;
   }
@@ -102,7 +102,7 @@ export const api = {
   questions: () => request<Question[]>("/questions"),
   personas: () => request<Persona[]>("/personas"),
   benchmark: () => request<{ label: string; estimate: Estimate }>("/benchmark"),
-  /** Which model answers in the coach (public labels only). */
+  /** Which model answers in the agent (public labels only). */
   model: () => request<{ model: string }>("/model"),
   intake: (answers: Record<string, string>) =>
     request<{ profile: Profile; assumptions: Assumption[]; estimate: Estimate }>("/intake", { answers }),

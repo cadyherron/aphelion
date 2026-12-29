@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aphelion-agent"
 version = "0.1.0"
-description = "Aphelion carbon calculator and coaching agent API"
+description = "Aphelion carbon calculator and agent API"
 requires-python = ">=3.9"
 dependencies = [
   "fastapi>=0.115",
