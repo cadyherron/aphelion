@@ -11,7 +11,7 @@ from dataclasses import replace
 from typing import Any, Dict
 
 from .factors import factors
-from .model import COMBUSTION_FUELS, GASOLINE_VEHICLES, Estimate, Profile, Vehicle
+from .model import COMBUSTION_FUELS, GASOLINE_VEHICLES, Estimate, Profile, Vehicle, round_kg
 
 DAYS_PER_YEAR = 365
 MONTHS_PER_YEAR = 12
@@ -101,10 +101,11 @@ def simulate_change(p: Profile, change: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError(f"unknown profile fields: {sorted(unknown)}")
     before = estimate(p)
     after = estimate(replace(p, **change))
+    delta = after.total - before.total
     return {
         "change": change,
         "before": before.to_dict(),
         "after": after.to_dict(),
-        "delta_kg_per_year": round(after.total - before.total, 1),
-        "delta_pct": round((after.total - before.total) / before.total * 100, 1) if before.total else 0.0,
+        "delta_kg_per_year": round_kg(delta),
+        "delta_pct": round(delta / before.total * 100) if before.total else 0,
     }

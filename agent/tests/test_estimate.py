@@ -22,6 +22,13 @@ def test_ev_uses_grid_intensity():
     assert e.driving == pytest.approx(15 * 365 * 0.30 * GRID["WA"])
 
 
+def test_display_values_round_to_10_kg():
+    d = estimate(PERSONAS["suburban_commuter"]["profile"]).to_dict()
+    assert all(isinstance(v, int) and v % 10 == 0 for v in d.values())
+    r = simulate_change(PERSONAS["suburban_commuter"]["profile"], {"vehicle": "ev"})
+    assert r["delta_kg_per_year"] % 10 == 0 and isinstance(r["delta_pct"], int)
+
+
 def test_grid_covers_all_states_dc_and_pr():
     # 50 states + DC + PR + US average, from eGRID2023.
     assert len(GRID) == 53

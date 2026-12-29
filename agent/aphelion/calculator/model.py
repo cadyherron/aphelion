@@ -83,7 +83,14 @@ class Estimate:
     def total(self) -> float:
         return self.electricity + self.heating + self.driving + self.flights + self.diet
 
-    def to_dict(self) -> Dict[str, float]:
-        d = {k: round(v, 1) for k, v in asdict(self).items()}
-        d["total"] = round(self.total, 1)
+    def to_dict(self) -> Dict[str, int]:
+        """Display values: nearest 10 kg. Inputs are approximate, so more digits would be false precision.
+        The total is rounded from the unrounded sum, so categories may not add up exactly (±10 kg)."""
+        d = {k: round_kg(v) for k, v in asdict(self).items()}
+        d["total"] = round_kg(self.total)
         return d
+
+
+def round_kg(kg: float) -> int:
+    """Round a kg CO2e quantity for display: nearest 10 kg."""
+    return int(round(kg, -1))
