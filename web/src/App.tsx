@@ -3,7 +3,7 @@ import type { Answers, Assumption, Estimate, Profile } from "./api";
 import Start from "./components/Start";
 import Questions from "./components/Questions";
 import Results from "./components/Results";
-import Coach from "./components/Coach";
+import Agent from "./components/Agent";
 import About from "./components/About";
 
 // `answers` are the intake answers behind this footprint (a user's or a persona's), used to pre-fill "Refine".
@@ -45,12 +45,12 @@ export default function App() {
         {step.name === "results" && (
           <Results
             fp={step.fp}
-            onCoach={() => setStep({ name: "agent", fp: step.fp })}
+            onAgent={() => setStep({ name: "agent", fp: step.fp })}
             onRefine={() => setStep({ name: "questions", answers: step.fp.answers })}
             onRestart={() => setStep({ name: "start" })}
           />
         )}
-        {step.name === "agent" && <Coach fp={step.fp} onBack={() => setStep({ name: "results", fp: step.fp })} />}
+        {step.name === "agent" && <Agent fp={step.fp} onBack={() => setStep({ name: "results", fp: step.fp })} />}
       </main>
     </div>
   );

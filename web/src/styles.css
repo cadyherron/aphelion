@@ -168,7 +168,7 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 }
 .assumptions ul { margin: 0 0 10px; padding-left: 18px; color: var(--muted); font-size: 14px; }
 
-/* Coach */
+/* Agent */
 .agent { display: flex; flex-direction: column; min-height: calc(100vh - 80px); }
 .agent-summary {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -221,7 +221,7 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .search-results li.selected { font-weight: 600; }
 .search-results .search-empty { color: var(--muted); cursor: default; }
 
-/* Coach: footprint of the chat itself */
+/* Agent: footprint of the chat itself */
 .chat-cost {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
   font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;

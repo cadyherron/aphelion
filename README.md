@@ -4,14 +4,14 @@ Estimate your carbon footprint, then talk to an AI agent about the changes that 
 
 1. **Intake:** answer 5 questions or pick one of 3 personas
 2. **Estimate:** a deterministic calculator gives annual CO₂e by category, with every emission factor sourced
-3. **Coach:** an agent running on an open-weight model suggests changes and quantifies each one with the calculator. Calculates the energy, emissions, and water used for the current chat.
+3. **Aphelion:** an agent running on an open-weight model suggests changes and quantifies each one with the calculator. Calculates the energy, emissions, and water used for the current chat.
 
 > aph·​elion (noun) the point farthest from the sun in the path of an orbiting celestial body, such as a planet
 
 ## Architecture
 
 ```
-Browser ──> Cloud Run: web (React/Vite)          Intake → Results → Coach
+Browser ──> Cloud Run: web (React/Vite)          Intake → Results → Aphelion agent
         └─> Cloud Run: agent-api (FastAPI)
               POST /estimate   Profile → Estimate (pure calculator, no LLM)
               POST /chat       agent loop + tools (estimate_emissions, simulate_change)
@@ -27,7 +27,7 @@ Terraform manages all infrastructure. GitHub Actions deploys through Workload Id
 | Path | What |
 |---|---|
 | `agent/` | FastAPI service, calculator, agent loop, model client |
-| `agent/evals/` | Coach eval cases, grader and runner |
+| `agent/evals/` | Agent eval cases, grader and runner |
 | `web/` | React + Vite frontend |
 | `infra/` | Terraform |
 | `docs/` | Design doc, ADRs |

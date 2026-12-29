@@ -1,5 +1,5 @@
 {
-  "_doc": "Coach eval cases. persona: a PERSONAS id. Checks: tool_change (some simulate_change call matches all fields; numbers within 10%), any_tool_change (one of several), min_simulations, mentions_any (case-insensitive substrings), not_contains, asks_question. Every reply is also checked for non-emptiness and, unless grounded_numbers is false, that every kg/t/% figure matches a calculator value.",
+  "_doc": "Aphelion agent eval cases. persona: a PERSONAS id. Checks: tool_change (some simulate_change call matches all fields; numbers within 10%), any_tool_change (one of several), min_simulations, mentions_any (case-insensitive substrings), not_contains, asks_question. Every reply is also checked for non-emptiness and, unless grounded_numbers is false, that every kg/t/% figure matches a calculator value.",
   "cases": [
     {
       "id": "lever-suburban",

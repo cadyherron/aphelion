@@ -4,7 +4,7 @@ _Status: draft_
 
 ## Goals
 - Give the user a credible, sourced estimate of their annual footprint in under a minute.
-- Help them find their biggest levers through a conversational coach whose numbers are always computed, never generated.
+- Help them find their biggest levers through a conversational agent whose numbers are always computed, never generated.
 - Run on an open-weight model at near-zero idle cost.
 
 ## Non-goals
@@ -31,7 +31,7 @@ All numbers live in `agent/aphelion/calculator/data/`, split by kind:
 |---|---|
 | `emission_factors.json` | Published science: state grid intensity, fuels, vehicles, flights, diet |
 | `assumptions.json` | Product decisions: what "Small house" or "Not sure" means, US-average inputs |
-| `inference.json` | Footprint of the coach's own model calls |
+| `inference.json` | Footprint of the agent's own model calls |
 | `sources.json` | Bibliography; every factor cites one of these by id |
 
 Every number has the same shape: value, unit, confidence (`published`, `derived` or `estimate`), source and an optional note. `factors.py` loads and validates everything at startup (units, sources, coverage of every option), so bad data fails fast. Home energy is divided by household size; driving, flights and diet are per person. Values are kept at full precision and rounded only for display.

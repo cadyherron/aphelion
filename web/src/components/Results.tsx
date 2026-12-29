@@ -4,7 +4,7 @@ import type { Footprint } from "../App";
 import { tonnes } from "../format";
 import Breakdown from "./Breakdown";
 
-type Props = { fp: Footprint; onCoach: () => void; onRefine: () => void; onRestart: () => void };
+type Props = { fp: Footprint; onAgent: () => void; onRefine: () => void; onRestart: () => void };
 
 function Comparison({ you, avg }: { you: number; avg: number }) {
   const pct = Math.round(((you - avg) / avg) * 100);
@@ -17,7 +17,7 @@ function Comparison({ you, avg }: { you: number; avg: number }) {
   );
 }
 
-export default function Results({ fp, onCoach, onRefine, onRestart }: Props) {
+export default function Results({ fp, onAgent, onRefine, onRestart }: Props) {
   const [benchmark, setBenchmark] = useState<Estimate | undefined>();
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function Results({ fp, onCoach, onRefine, onRestart }: Props) {
         <button className="ghost" onClick={onRestart}>
           Start over
         </button>
-        <button className="primary" onClick={onCoach}>
+        <button className="primary" onClick={onAgent}>
           Find my biggest wins →
         </button>
       </div>

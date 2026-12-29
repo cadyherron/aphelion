@@ -86,7 +86,7 @@ function ChatCost({ f }: { f: InferenceFootprint }) {
   );
 }
 
-export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => void }) {
+export default function Agent({ fp, onBack }: { fp: Footprint; onBack: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatCost, setChatCost] = useState<InferenceFootprint>(ZERO_FOOTPRINT);
   const [modelName, setModelName] = useState<string | null>(null);

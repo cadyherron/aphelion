@@ -41,7 +41,7 @@ class ModelProfile(BaseModel):
     provider: str = Field(pattern=r"^[a-z0-9]+$")  # also names the key: <PROVIDER>_API_KEY, <provider>-api-key
     base_url: str = Field(pattern=r"^https?://")
     model: str
-    model_label: str  # shown in the Coach
+    model_label: str  # shown in the Aphelion agent
     max_tokens: int = Field(gt=0)
     price: Optional[Price] = None  # omitted until confirmed; evals then report cost as n/a
     note: Optional[str] = None
