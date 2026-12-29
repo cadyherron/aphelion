@@ -4,10 +4,37 @@ from aphelion.calculator import PERSONAS, Profile, estimate, factors, profile_fr
 
 GRID = factors().regions
 
+# ---- Expected values computed by hand from the published inputs (independent of the calculator).
+# If a data file changes, update the matching line here and say why in the commit.
+LB = 0.45359237
+GRID_US = 770.884 * LB / 1000  # eGRID2023 US, lb/MWh → kg/kWh ≈ 0.3497
+GRID_NY = 466.616 * LB / 1000  # ≈ 0.2117
+GAS_PER_THERM = (53.06 + (1 * 28 + 0.1 * 265) / 1000) * 0.1  # EPA Hub T1 per mmBtu, GWP 28/265 ≈ 5.311
+OIL_PER_GAL = 10.21 + (0.41 * 28 + 0.08 * 265) / 1000  # ≈ 10.243
+CAR_PER_MILE = 8.78 / 25 + (0.005 * 28 + 0.0014 * 265) / 1000  # gasoline T2 ÷ mpg + T3 CH4/N2O ≈ 0.3517
+TRUCK_PER_MILE = 8.78 / 18 + (0.0079 * 28 + 0.0012 * 265) / 1000  # ≈ 0.4883
+SHORT_FLIGHT = 2 * 700 * (0.129 * 1.7 + (0.0006 * 28 + 0.0041 * 265) / 1000)  # T10 medium haul, RF 1.7 ≈ 309
+LONG_FLIGHT = 2 * 3500 * (0.163 * 1.7 + (0.0006 * 28 + 0.0052 * 265) / 1000)  # T10 long haul ≈ 1950
+DIET_AVERAGE, DIET_VEGETARIAN, DIET_HEAVY_MEAT = 5.63 * 365, 3.81 * 365, 7.19 * 365  # Scarborough 2014
+
 
 def test_empty_profile_is_diet_only():
     e = estimate(Profile())
-    assert e.total == pytest.approx(2060)
+    assert e.total == pytest.approx(DIET_AVERAGE)
+
+
+def test_derived_factors_match_hand_calculation():
+    f = factors()
+    from aphelion.calculator import HeatingFuel, Vehicle
+
+    assert f.grid("US_AVG") == pytest.approx(GRID_US)
+    assert f.heating_kg_co2e_per_unit(HeatingFuel.NATURAL_GAS) == pytest.approx(GAS_PER_THERM)
+    assert f.heating_kg_co2e_per_unit(HeatingFuel.HEATING_OIL) == pytest.approx(OIL_PER_GAL)
+    assert f.fuel_units_per_therm(HeatingFuel.HEATING_OIL) == pytest.approx(0.1 / 0.138)
+    assert f.gasoline_kg_co2e_per_mile(Vehicle.GAS_CAR) == pytest.approx(CAR_PER_MILE)
+    assert f.gasoline_kg_co2e_per_mile(Vehicle.GAS_TRUCK) == pytest.approx(TRUCK_PER_MILE)
+    assert f.flight_kg_co2e_per_round_trip("short_haul") == pytest.approx(SHORT_FLIGHT)
+    assert f.flight_kg_co2e_per_round_trip("long_haul") == pytest.approx(LONG_FLIGHT)
 
 
 def test_electricity_split_by_household():
@@ -35,15 +62,16 @@ def test_grid_covers_all_states_dc_and_pr():
     assert GRID["VT"] < GRID["US_AVG"] < GRID["WV"]
 
 
-# Hand-checked totals (kg CO2e/person/yr). If the data files change, recompute these.
-# Grid (eGRID2023): US_AVG 0.3497, NY 0.2117 kg/kWh.
+# Persona totals (kg CO2e/person/yr): electricity + heating + driving + flights + diet.
 @pytest.mark.parametrize(
     "persona,expected",
     [
-        # elec: kWh/mo × 12 × grid ÷ household; driving: miles/day × 365 ÷ mpg × 8.89 kg/gal
-        ("suburban_commuter", 1398.8 + 1272.0 + 4542.8 + 600 + 2060),  # 1000×12×0.3497÷3
-        ("city_renter", 1016.2 + 0 + 0 + 4600 + 1390),  # 400×12×0.2117
-        ("rural_homeowner", 1888.4 + 3675.6 + 8112.1 + 0 + 2620),  # 900×12×0.3497÷2
+        ("suburban_commuter",
+         1000 * 12 * GRID_US / 3 + 60 * 12 * GAS_PER_THERM / 3 + 35 * 365 * CAR_PER_MILE + 2 * SHORT_FLIGHT + DIET_AVERAGE),
+        ("city_renter",
+         400 * 12 * GRID_NY + 0 + 0 + 2 * SHORT_FLIGHT + 2 * LONG_FLIGHT + DIET_VEGETARIAN),
+        ("rural_homeowner",
+         900 * 12 * GRID_US / 2 + 60 * 12 * OIL_PER_GAL / 2 + 45 * 365 * TRUCK_PER_MILE + 0 + DIET_HEAVY_MEAT),
     ],
 )
 def test_persona_totals(persona, expected):

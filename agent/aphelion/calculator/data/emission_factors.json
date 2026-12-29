@@ -1,27 +1,47 @@
 {
   "grid_intensity": {
-    "unit": "kg CO2e/kWh",
+    "unit": "lb CO2e/MWh",
     "confidence": "published",
     "source": "egrid2023",
-    "note": "State total output emission rates (CO2e), converted from lb/MWh. Generation-based: states that import or export power differ somewhat from consumption. Line losses (~5%) not included. US_AVG is the U.S. total row.",
+    "note": "State total output emission rates (CO2e), exactly as published. Generation-based: states that import or export power differ somewhat from consumption. Line losses (~5%) not included. US_AVG is the U.S. total row.",
     "values": {
-      "US_AVG": 0.3497, "AK": 0.3694, "AL": 0.3239, "AR": 0.4529, "AZ": 0.3126, "CA": 0.1791,
-      "CO": 0.4949, "CT": 0.2452, "DC": 0.1792, "DE": 0.3194, "FL": 0.3579, "GA": 0.3254,
-      "HI": 0.6326, "IA": 0.2876, "ID": 0.1424, "IL": 0.2152, "IN": 0.6647, "KS": 0.3326,
-      "KY": 0.7924, "LA": 0.3461, "MA": 0.3765, "MD": 0.2369, "ME": 0.1437, "MI": 0.3617,
-      "MN": 0.3413, "MO": 0.6598, "MS": 0.3757, "MT": 0.4826, "NC": 0.2841, "ND": 0.5887,
-      "NE": 0.4653, "NH": 0.1253, "NJ": 0.2133, "NM": 0.3509, "NV": 0.292, "NY": 0.2117,
-      "OH": 0.4846, "OK": 0.2943, "OR": 0.1655, "PA": 0.2939, "PR": 0.7024, "RI": 0.381,
-      "SC": 0.2542, "SD": 0.1522, "TN": 0.2999, "TX": 0.3498, "UT": 0.6447, "VA": 0.2448,
-      "VT": 0.0237, "WA": 0.1209, "WI": 0.5278, "WV": 0.8931, "WY": 0.8316
+      "US_AVG": 770.884, "AK": 814.457, "AL": 713.976, "AR": 998.414, "AZ": 689.104,
+      "CA": 394.769, "CO": 1091.078, "CT": 540.674, "DC": 395.011, "DE": 704.171,
+      "FL": 789.133, "GA": 717.445, "HI": 1394.68, "IA": 634.156, "ID": 313.88,
+      "IL": 474.436, "IN": 1465.502, "KS": 733.284, "KY": 1747.004, "LA": 763.068,
+      "MA": 830.101, "MD": 522.207, "ME": 316.835, "MI": 797.432, "MN": 752.329,
+      "MO": 1454.593, "MS": 828.274, "MT": 1063.921, "NC": 626.438, "ND": 1297.852,
+      "NE": 1025.822, "NH": 276.222, "NJ": 470.168, "NM": 773.637, "NV": 643.859,
+      "NY": 466.616, "OH": 1068.27, "OK": 648.834, "OR": 364.963, "PA": 647.871,
+      "PR": 1548.53, "RI": 840.004, "SC": 560.363, "SD": 335.582, "TN": 661.166,
+      "TX": 771.179, "UT": 1421.234, "VA": 539.599, "VT": 52.239, "WA": 266.585,
+      "WI": 1163.572, "WV": 1968.869, "WY": 1833.263
     }
   },
-  "heating_fuels": {
-    "natural_gas": {"value": 5.3, "unit": "kg CO2e/therm", "confidence": "published", "source": "epa_hub_2025"},
-    "heating_oil": {"value": 10.21, "unit": "kg CO2e/gallon", "confidence": "published", "source": "epa_hub_2025"},
-    "propane": {"value": 5.72, "unit": "kg CO2e/gallon", "confidence": "published", "source": "epa_hub_2025"}
+  "gwp": {
+    "unit": "kg CO2e/kg",
+    "confidence": "published",
+    "source": "epa_hub_2025",
+    "note": "100-year global warming potentials (IPCC AR5), Table 11.",
+    "values": {"CH4": 28, "N2O": 265}
   },
-  "gasoline": {"value": 8.89, "unit": "kg CO2/gallon", "confidence": "published", "source": "epa_typical_vehicle"},
+  "heating_fuels": {
+    "natural_gas": {"per": "mmBtu", "kg_co2": 53.06, "g_ch4": 1, "g_n2o": 0.1, "confidence": "published", "source": "epa_hub_2025", "note": "Table 1, stationary combustion. 1 therm = 0.1 mmBtu."},
+    "heating_oil": {"per": "gallon", "kg_co2": 10.21, "g_ch4": 0.41, "g_n2o": 0.08, "confidence": "published", "source": "epa_hub_2025", "note": "Table 1, Distillate Fuel Oil No. 2."},
+    "propane": {"per": "gallon", "kg_co2": 5.72, "g_ch4": 0.27, "g_n2o": 0.05, "confidence": "published", "source": "epa_hub_2025", "note": "Table 1."}
+  },
+  "heat_content": {
+    "unit": "mmBtu/gallon",
+    "confidence": "published",
+    "source": "epa_hub_2025",
+    "note": "Table 1. Converts therms of heat to gallons of oil or propane.",
+    "values": {"heating_oil": 0.138, "propane": 0.091}
+  },
+  "gasoline": {"per": "gallon", "kg_co2": 8.78, "confidence": "published", "source": "epa_hub_2025", "note": "Table 2, mobile combustion, motor gasoline. CH4 and N2O are per mile (vehicle_ch4_n2o)."},
+  "vehicle_ch4_n2o": {
+    "car": {"per": "vehicle-mile", "g_ch4": 0.005, "g_n2o": 0.0014, "confidence": "published", "source": "epa_hub_2025", "note": "Table 3, gasoline passenger cars, model year 2022. Also used for hybrids."},
+    "light_truck": {"per": "vehicle-mile", "g_ch4": 0.0079, "g_n2o": 0.0012, "confidence": "published", "source": "epa_hub_2025", "note": "Table 3, gasoline light-duty trucks (vans, pickups, SUVs), model year 2022."}
+  },
   "fuel_economy": {
     "unit": "mi/gallon",
     "confidence": "estimate",
@@ -29,17 +49,16 @@
     "values": {"gas_car": 25, "gas_truck": 18, "hybrid": 48}
   },
   "ev_efficiency": {"value": 0.30, "unit": "kWh/mi", "confidence": "estimate", "note": "Typical EV consumption, charged on the household's state grid."},
-  "flights": {
-    "unit": "kg CO2e/round trip",
-    "confidence": "estimate",
-    "note": "Economy, including radiative forcing; ~0.15 kg CO2e per passenger-km with short ≈ 2×1,000 km and long ≈ 2×6,700 km.",
-    "values": {"short_haul": 300, "long_haul": 2000}
+  "air_travel": {
+    "medium_haul": {"per": "passenger-mile", "kg_co2": 0.129, "g_ch4": 0.0006, "g_n2o": 0.0041, "confidence": "published", "source": "epa_hub_2025", "note": "Table 10, flights of 300–2,300 miles. Combustion only (no radiative forcing)."},
+    "long_haul": {"per": "passenger-mile", "kg_co2": 0.163, "g_ch4": 0.0006, "g_n2o": 0.0052, "confidence": "published", "source": "epa_hub_2025", "note": "Table 10, flights of 2,300+ miles. Combustion only (no radiative forcing)."}
   },
+  "radiative_forcing": {"value": 1.7, "unit": "x aviation CO2", "confidence": "published", "source": "desnz_2025", "note": "Uplift for non-CO2 warming at altitude (contrails, NOx), applied to the CO2 component only. Significant scientific uncertainty."},
   "diet": {
-    "unit": "kg CO2e/person/year",
+    "unit": "kg CO2e/person/day",
     "confidence": "published",
     "source": "scarborough2014",
-    "note": "Daily dietary emissions × 365.",
-    "values": {"heavy_meat": 2620, "average": 2060, "vegetarian": 1390, "vegan": 1050}
+    "note": "Age- and sex-adjusted means for a 2,000 kcal diet: high meat-eaters (heavy_meat), medium meat-eaters (average), vegetarians, vegans.",
+    "values": {"heavy_meat": 7.19, "average": 5.63, "vegetarian": 3.81, "vegan": 2.89}
   }
 }

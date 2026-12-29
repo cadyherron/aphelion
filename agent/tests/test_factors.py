@@ -23,7 +23,7 @@ def test_every_cited_source_exists():
 
 def test_wrong_unit_fails_fast():
     data = _emission_json()
-    data["gasoline"]["unit"] = "lb CO2/gallon"
+    data["diet"]["unit"] = "kg CO2e/person/year"  # values are per day
     with pytest.raises(ValidationError, match="expected unit"):
         EmissionFactors.model_validate(data)
 

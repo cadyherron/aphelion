@@ -97,7 +97,7 @@ def test_intake_rejects_bad_option(client):
 
 
 def test_estimate(client):
-    assert client.post("/estimate", json={"profile": PROFILE}).json()["flights"] == 4600
+    assert client.post("/estimate", json={"profile": PROFILE}).json()["flights"] == 4520  # 2 short + 2 long
 
 
 def test_estimate_rejects_bad_profile(client):
@@ -110,7 +110,7 @@ def test_chat_round_trip(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["reply"].startswith("Skipping")
-    assert body["tool_calls"][0]["result"]["delta_kg_per_year"] == -2000
+    assert body["tool_calls"][0]["result"]["delta_kg_per_year"] == -1950  # one long-haul round trip
 
 
 def test_chat_returns_inference_footprint(client):

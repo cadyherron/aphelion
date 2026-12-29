@@ -11,15 +11,14 @@
       "unit": "therms/month",
       "confidence": "estimate",
       "source": "eia_recs",
-      "note": "Space-heating energy by home type, in therms of heat. Converted to gallons for oil and propane using fuel_units_per_therm.",
+      "note": "Space-heating energy by home type, in therms of heat. Converted to gallons for oil and propane using EPA heat content.",
       "values": {"apartment": 25, "small_house": 42, "large_house": 67, "us_average": 42}
     },
-    "fuel_units_per_therm": {
-      "unit": "fuel units/therm",
-      "confidence": "derived",
-      "source": "epa_hub_2025",
-      "note": "1 therm = 100,000 BTU; heating oil ≈ 138,500 BTU/gallon; propane ≈ 91,500 BTU/gallon.",
-      "values": {"natural_gas": 1.0, "heating_oil": 0.722, "propane": 1.093}
+    "flight_distance_one_way": {
+      "unit": "mi",
+      "confidence": "estimate",
+      "note": "Typical one-way distance for the intake's flight buckets. Short (under ~3 hours) falls in EPA's medium-haul band; long (cross-country or international) in its long-haul band.",
+      "values": {"short_haul": 700, "long_haul": 3500}
     },
     "miles_per_day_per_driver": {
       "unit": "mi/day",

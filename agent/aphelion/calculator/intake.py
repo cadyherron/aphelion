@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Tuple
 
 from .estimate import validate
 from .factors import factors
-from .model import COMBUSTION_FUELS, Profile, Vehicle
+from .model import COMBUSTION_FUELS, HeatingFuel, Profile, Vehicle
 
 NOT_SURE = "not_sure"
 
@@ -246,7 +246,7 @@ def profile_from_answers(answers: Dict[str, str]) -> IntakeResult:
     fuel = a["heating_fuel"]
     heating_units = 0.0
     if fuel in {f.value for f in COMBUSTION_FUELS}:
-        heating_units = usage.heating_by_home[a["home_size"]] * usage.fuel_units_per_therm[fuel]
+        heating_units = usage.heating_by_home[a["home_size"]] * factors().fuel_units_per_therm(HeatingFuel(fuel))
 
     vehicle = a["vehicle"]
     miles = 0.0 if vehicle == Vehicle.NONE else usage.miles_per_day_per_driver[a["miles"]]

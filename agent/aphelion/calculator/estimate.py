@@ -10,10 +10,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any, Dict
 
-from .factors import factors
+from .factors import DAYS_PER_YEAR, factors
 from .model import COMBUSTION_FUELS, GASOLINE_VEHICLES, Estimate, Profile, Vehicle, round_kg
 
-DAYS_PER_YEAR = 365
 MONTHS_PER_YEAR = 12
 
 
@@ -43,27 +42,30 @@ def profile_from_dict(data: Dict[str, Any]) -> Profile:
 
 def estimate(p: Profile) -> Estimate:
     validate(p)
-    ef = factors().emission
-    grid = factors().grid(p.region)
+    f = factors()
+    grid = f.grid(p.region)  # kg CO2e/kWh
 
     electricity = p.electricity_kwh_per_month * MONTHS_PER_YEAR * grid / p.household_size
 
     heating = 0.0
     if p.heating_fuel in COMBUSTION_FUELS:
-        per_unit = ef.heating_fuels[p.heating_fuel].value
+        per_unit = f.heating_kg_co2e_per_unit(p.heating_fuel)
         heating = p.heating_units_per_month * MONTHS_PER_YEAR * per_unit / p.household_size
 
     annual_miles = p.miles_per_day * DAYS_PER_YEAR
     if p.vehicle in GASOLINE_VEHICLES:
-        driving = annual_miles / ef.fuel_economy[p.vehicle.value] * ef.gasoline.value
+        driving = annual_miles * f.gasoline_kg_co2e_per_mile(p.vehicle)
     elif p.vehicle == Vehicle.EV:
-        driving = annual_miles * ef.ev_efficiency.value * grid
+        driving = annual_miles * f.emission.ev_efficiency.value * grid
     else:
         driving = 0.0
 
-    flights = p.short_haul_flights * ef.flights["short_haul"] + p.long_haul_flights * ef.flights["long_haul"]
+    flights = (
+        p.short_haul_flights * f.flight_kg_co2e_per_round_trip("short_haul")
+        + p.long_haul_flights * f.flight_kg_co2e_per_round_trip("long_haul")
+    )
 
-    diet = ef.diet[p.diet.value]
+    diet = f.diet_kg_co2e_per_year(p.diet)
 
     return Estimate(electricity=electricity, heating=heating, driving=driving, flights=flights, diet=diet)
 

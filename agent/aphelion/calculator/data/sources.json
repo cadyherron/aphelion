@@ -5,12 +5,6 @@
     "year": 2025,
     "url": "https://www.epa.gov/egrid/summary-data"
   },
-  "epa_typical_vehicle": {
-    "title": "Greenhouse Gas Emissions from a Typical Passenger Vehicle",
-    "publisher": "US EPA",
-    "year": 2023,
-    "url": "https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle"
-  },
   "epa_hub_2025": {
     "title": "GHG Emission Factors Hub (2025)",
     "publisher": "US EPA",
