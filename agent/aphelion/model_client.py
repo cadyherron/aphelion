@@ -2,7 +2,7 @@
 
 The agent loop only depends on `ModelClient`. The OpenAI-compatible implementation
 covers both a hosted open-weight provider and self-hosted vLLM, so moving between
-them is a config change (MODEL_BASE_URL / MODEL_NAME), not a code change.
+them is a config change (MODEL_PROFILE, see model_profiles.json), not a code change.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Protocol
 
 from .config import Settings
+from .model_profiles import ModelProfile, get_profile
 
 log = logging.getLogger("aphelion.model")
 
@@ -58,19 +59,25 @@ class ModelClient(Protocol):
 
 
 class OpenAICompatibleClient:
-    def __init__(self, settings: Settings):
-        if not settings.model_base_url or not settings.model_name:
-            raise ModelError("MODEL_BASE_URL and MODEL_NAME must be set")
+    def __init__(self, settings: Settings, profile: Optional[ModelProfile] = None):
+        try:
+            self.profile = profile or get_profile(settings.model_profile)
+        except KeyError as e:
+            raise ModelError(str(e.args[0])) from e
+        api_key = self.profile.api_key()
+        if not api_key:
+            key_var = f"{self.profile.provider.upper()}_API_KEY"
+            raise ModelError(f"no API key for {self.profile.provider}: set {key_var} or MODEL_API_KEY")
         from openai import OpenAI  # imported lazily so tests don't need network config
 
         self._client = OpenAI(
-            base_url=settings.model_base_url,
-            api_key=settings.model_api_key,
+            base_url=self.profile.base_url,
+            api_key=api_key,
             timeout=settings.model_timeout_s,
             max_retries=1,
         )
-        self._model = settings.model_name
-        self._max_tokens = settings.model_max_tokens
+        self._model = self.profile.model
+        self._max_tokens = self.profile.max_tokens
 
     def complete(
         self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None
@@ -95,7 +102,7 @@ class OpenAICompatibleClient:
         choice = resp.choices[0]
         msg = choice.message
         if choice.finish_reason == "length":
-            # Usually a reasoning model that spent the whole budget thinking. Raise MODEL_MAX_TOKENS.
+            # Usually a reasoning model that spent the whole budget thinking. Raise the profile's max_tokens.
             log.warning(
                 "model hit max_tokens=%d (completion_tokens=%s); reply may be empty or truncated",
                 self._max_tokens,

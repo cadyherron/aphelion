@@ -132,10 +132,32 @@ def test_chat_turn_cap(client):
     assert client.post("/chat", json={"profile": PROFILE, "messages": msgs}).status_code == 422
 
 
-def test_chat_without_model_config_is_503(client, monkeypatch):
-    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
+def test_chat_without_api_key_is_503(client, monkeypatch):
+    monkeypatch.delenv("MODEL_API_KEY", raising=False)
+    monkeypatch.delenv("TOGETHER_API_KEY", raising=False)
+    monkeypatch.delenv("MODEL_PROFILE", raising=False)
     from aphelion import api
 
     api._default_client.cache_clear()
     resp = client.post("/chat", json={"profile": PROFILE, "messages": [{"role": "user", "content": "hi"}]})
     assert resp.status_code == 503
+    assert "TOGETHER_API_KEY" in resp.json()["detail"]
+    api._default_client.cache_clear()
+
+
+def test_chat_with_unknown_profile_is_503(client, monkeypatch):
+    monkeypatch.setenv("MODEL_PROFILE", "nope")
+    from aphelion import api
+
+    api._default_client.cache_clear()
+    resp = client.post("/chat", json={"profile": PROFILE, "messages": [{"role": "user", "content": "hi"}]})
+    assert resp.status_code == 503
+    api._default_client.cache_clear()
+
+
+def test_model_endpoint_shows_public_labels_only(client, monkeypatch):
+    monkeypatch.delenv("MODEL_PROFILE", raising=False)
+    body = client.get("/model").json()
+    assert body == {"model": "MiniMax-M3.1-Flash", "provider": "Together AI"}
+    monkeypatch.setenv("MODEL_PROFILE", "nope")
+    assert client.get("/model").status_code == 503

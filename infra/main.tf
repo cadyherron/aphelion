@@ -61,14 +61,18 @@ resource "google_secret_manager_secret" "provider_api_key" {
   depends_on = [google_project_service.apis]
 }
 
-check "model_provider_has_a_key" {
-  assert {
-    condition     = var.model_provider == "none" || contains(var.api_key_providers, var.model_provider)
-    error_message = "model_provider must be \"none\" or one of api_key_providers."
-  }
+locals {
+  # Same file the app reads, so the provider is never written down twice.
+  model_profiles = jsondecode(file("${path.module}/../agent/aphelion/model_profiles.json"))
+  model_provider = local.model_profiles[var.model_profile].provider
+
+  # The secret wired into agent-api, or null for a keyless endpoint (provider "none", e.g. self-hosted vLLM).
+  active_key_secret = local.model_provider == "none" ? null : google_secret_manager_secret.provider_api_key[local.model_provider]
 }
 
-locals {
-  # The secret wired into agent-api, or null for a keyless endpoint.
-  active_key_secret = var.model_provider == "none" ? null : google_secret_manager_secret.provider_api_key[var.model_provider]
+check "model_profile_is_usable" {
+  assert {
+    condition     = local.model_provider == "none" || contains(var.api_key_providers, local.model_provider)
+    error_message = "model_profile's provider needs a key: add it to api_key_providers."
+  }
 }

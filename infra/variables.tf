@@ -24,24 +24,10 @@ variable "api_key_providers" {
   default     = ["together"]
 }
 
-variable "model_provider" {
+variable "model_profile" {
   type        = string
-  description = "Which provider agent-api uses right now. Its key is wired to MODEL_API_KEY. Use \"none\" for a keyless endpoint (self-hosted vLLM)."
-  default     = "together"
-}
-
-variable "model_base_url" {
-  type    = string
-  default = "https://api.together.xyz/v1"
-}
-
-variable "model_name" {
-  type = string
-}
-
-variable "model_max_tokens" {
-  type    = number
-  default = 4096
+  description = "Which entry of agent/aphelion/model_profiles.json agent-api uses. Its provider's key is wired to MODEL_API_KEY."
+  default     = "together-minimax"
 }
 
 variable "chats_per_ip_per_minute" {

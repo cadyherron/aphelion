@@ -31,16 +31,8 @@ resource "google_cloud_run_v2_service" "agent_api" {
       }
 
       env {
-        name  = "MODEL_BASE_URL"
-        value = var.model_base_url
-      }
-      env {
-        name  = "MODEL_NAME"
-        value = var.model_name
-      }
-      env {
-        name  = "MODEL_MAX_TOKENS"
-        value = tostring(var.model_max_tokens)
+        name  = "MODEL_PROFILE"
+        value = var.model_profile
       }
       env {
         name  = "CHATS_PER_IP_PER_MINUTE"

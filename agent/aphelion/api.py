@@ -24,6 +24,7 @@ from .calculator import (
 )
 from .config import get_settings
 from .model_client import ModelClient, ModelError, ModelUnavailable, OpenAICompatibleClient
+from .model_profiles import get_profile
 from .ratelimit import RateLimiter, client_ip
 
 MAX_TURNS = 20  # user + assistant messages per conversation
@@ -118,6 +119,15 @@ MSG_UNAVAILABLE = "The coach is resting right now. Please try again later."
 @app.get("/healthz")
 def healthz() -> Dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/model")
+def model() -> Dict[str, str]:
+    """Which model answers in the coach (shown in the UI). Public labels only, no endpoint or key."""
+    try:
+        return get_profile(get_settings().model_profile).public()
+    except KeyError as e:
+        raise HTTPException(status_code=503, detail=f"model not configured: {e.args[0]}")
 
 
 @app.get("/questions")

@@ -14,4 +14,4 @@ Pushing to `main` should ship code automatically. Running `terraform apply` in C
 ## Consequences
 - A compromised workflow can't change IAM or infrastructure, only deploy a revision (which can be rolled back).
 - Infra changes are a manual step. Acceptable at this scale; the next step would be `terraform plan` on PRs with a separate, plan-only identity.
-- Provider API keys live in Secret Manager, one per provider (`together-api-key`, …); values are added with `gcloud`, so they never appear in Terraform state. The app reads a generic `MODEL_API_KEY`; Terraform's `model_provider` picks which secret backs it, and agent-api can read only that one.
+- Provider API keys live in Secret Manager, one per provider (`together-api-key`, …); values are added with `gcloud`, so they never appear in Terraform state. The app reads a generic `MODEL_API_KEY`; Terraform's `model_profile` (an entry in `agent/aphelion/model_profiles.json`, shared with the app) determines the provider and so which secret backs it, and agent-api can read only that one.

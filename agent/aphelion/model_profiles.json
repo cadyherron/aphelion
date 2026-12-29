@@ -1,0 +1,11 @@
+{
+  "together-minimax": {
+    "provider": "together",
+    "provider_label": "Together AI",
+    "base_url": "https://api.together.xyz/v1",
+    "model": "MiniMaxAI/MiniMax-M3.1-Flash",
+    "model_label": "MiniMax-M3.1-Flash",
+    "max_tokens": 4096,
+    "note": "Reasoning model: hidden 'thinking' tokens count toward max_tokens, so it needs a large budget."
+  }
+}

@@ -21,6 +21,7 @@ export type Category = (typeof CATEGORIES)[number];
 export type Estimate = Record<Category, number> & { total: number };
 
 export type Answers = Record<string, string>;
+export type ModelInfo = { model: string; provider: string };
 export type Persona = { id: string; label: string; blurb: string; answers: Answers; profile: Profile; estimate: Estimate };
 
 /** Footprint of running the coach model itself (ranges, per output token). */
@@ -102,6 +103,8 @@ export const api = {
   questions: () => request<Question[]>("/questions"),
   personas: () => request<Persona[]>("/personas"),
   benchmark: () => request<{ label: string; estimate: Estimate }>("/benchmark"),
+  /** Which model answers in the coach (public labels only). */
+  model: () => request<ModelInfo>("/model"),
   intake: (answers: Record<string, string>) =>
     request<{ profile: Profile; assumptions: Assumption[]; estimate: Estimate }>("/intake", { answers }),
   chat: (profile: Profile, assumptions: Assumption[], messages: ChatMessage[]) =>
