@@ -4,7 +4,7 @@ Estimate your carbon footprint, then talk to an AI coach about the changes that 
 
 1. **Intake:** answer 5 questions or pick one of 3 personas
 2. **Estimate:** a deterministic calculator gives annual CO₂e by category, with every emission factor sourced
-3. **Coach:** an agent running on an open-weight model suggests changes and quantifies each one with the calculator. The LLM never does the arithmetic.
+3. **Coach:** an agent running on an open-weight model suggests changes and quantifies each one with the calculator. Calculates the energy, emissions, and water used for the current chat.
 
 > aph·​elion (noun) the point farthest from the sun in the path of an orbiting celestial body, such as a planet
 
