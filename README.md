@@ -27,12 +27,10 @@ Terraform manages all infrastructure. GitHub Actions deploys through Workload Id
 | Path | What |
 |---|---|
 | `agent/` | FastAPI service, calculator, agent loop, model client |
+| `agent/evals/` | Coach eval cases, grader and runner |
 | `web/` | React + Vite frontend |
-| `model/` | vLLM serving container |
 | `infra/` | Terraform |
-| `evals/` | Agent eval cases and runner |
-| `loadtest/` | k6 scripts |
-| `docs/` | Design doc, ADRs, measured cost/latency |
+| `docs/` | Design doc, ADRs |
 
 ## Development
 
@@ -60,6 +58,18 @@ cd web && npm install && npm run dev   # http://localhost:5173
 | `POST /estimate` | `{profile}` → annual kg CO₂e by category |
 | `POST /chat` | `{profile, assumptions, messages}` → coach reply and the tool calls it made |
 | `GET /healthz` | Liveness check |
+
+## Evals
+
+20 coach questions, each with checks (right tool call, stays on topic, no made-up numbers: every kg/t/% figure must match a calculator result), run against any model profiles:
+
+```sh
+cd agent && source .venv/bin/activate && set -a && . ./.env && set +a
+python -m evals.run                                  # all profiles with keys, 2 repeats
+python -m evals.run --profiles fireworks-nemotron-lightning --cases ev-suburban
+```
+
+Calls real model APIs (costs cents), so it isn't run in CI; the grader is unit-tested.
 
 ## Docs
 

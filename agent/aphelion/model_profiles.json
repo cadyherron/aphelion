@@ -5,7 +5,13 @@
     "model": "MiniMaxAI/MiniMax-M3.1-Flash",
     "model_label": "MiniMax-M3.1-Flash",
     "max_tokens": 4096,
-    "note": "Reasoning model: hidden 'thinking' tokens count toward max_tokens, so it needs a large budget."
+    "note": "Reasoning model: hidden 'thinking' tokens count toward max_tokens, so it needs a large budget.",
+    "price": {
+      "input_per_mtok": 0.15,
+      "output_per_mtok": 0.6,
+      "source": "Together /v1/models pricing",
+      "as_of": "2026-12-02"
+    }
   },
   "fireworks-minimax": {
     "provider": "fireworks",
@@ -21,6 +27,12 @@
     "model": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
     "model_label": "Nemotron Lightning 3.5 30B-A3B",
     "max_tokens": 4096,
-    "note": "Small mixture-of-experts model (30B total, ~3B active), open weights: a candidate for self-hosting on one GPU."
+    "note": "Small mixture-of-experts model (30B total, ~3B active), open weights: a candidate for self-hosting on one GPU.",
+    "price": {
+      "input_per_mtok": 0.05,
+      "output_per_mtok": 0.2,
+      "source": "fireworks.ai pricing page, Standard tier",
+      "as_of": "2026-12-29"
+    }
   }
 }

@@ -21,6 +21,20 @@ PROFILES_PATH = Path(__file__).with_name("model_profiles.json")
 DEFAULT_PROFILE = "together-minimax"
 
 
+class Price(BaseModel):
+    """USD per million tokens, with where the number came from."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    input_per_mtok: float = Field(ge=0)
+    output_per_mtok: float = Field(ge=0)
+    source: str
+    as_of: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    def cost_usd(self, input_tokens: int, output_tokens: int) -> float:
+        return (input_tokens * self.input_per_mtok + output_tokens * self.output_per_mtok) / 1_000_000
+
+
 class ModelProfile(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -29,6 +43,7 @@ class ModelProfile(BaseModel):
     model: str
     model_label: str  # shown in the Coach
     max_tokens: int = Field(gt=0)
+    price: Optional[Price] = None  # omitted until confirmed; evals then report cost as n/a
     note: Optional[str] = None
 
     @property

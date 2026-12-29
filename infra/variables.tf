@@ -21,7 +21,7 @@ variable "github_repo" {
 variable "api_key_providers" {
   type        = set(string)
   description = "Hosted model providers we hold API keys for. Each gets a Secret Manager secret named <provider>-api-key (value added with gcloud, never in Terraform)."
-  default     = ["together", "fireworks"]
+  default     = ["together", "fireworks", "groq"]
 }
 
 variable "model_profile" {

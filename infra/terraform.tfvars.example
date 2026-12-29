@@ -2,6 +2,6 @@
 project_id         = "aphelion-516518"
 billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
 # model_profile     = "together-minimax"                 # a name from agent/aphelion/model_profiles.json
-# api_key_providers = ["together", "fireworks", "groq"]  # default: together, fireworks
+# api_key_providers = ["together", "fireworks", "groq"]  # default: together, fireworks, groq
 # budget_usd       = 50
 # max_instances    = 2

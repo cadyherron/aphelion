@@ -32,3 +32,6 @@ tfplan
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Eval run outputs (raw replies; summaries go in docs/)
+agent/evals/results/
