@@ -25,12 +25,9 @@ class ModelProfile(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     provider: str = Field(pattern=r"^[a-z0-9]+$")  # also names the key: <PROVIDER>_API_KEY, <provider>-api-key
-    provider_label: str
     base_url: str = Field(pattern=r"^https?://")
     model: str
-    model_label: str
-    # Only claim "open-weight" in the UI when the license has been checked.
-    open_weight: bool = False
+    model_label: str  # shown in the Coach
     max_tokens: int = Field(gt=0)
     note: Optional[str] = None
 
@@ -44,9 +41,9 @@ class ModelProfile(BaseModel):
             return "not-needed"
         return env.get(f"{self.provider.upper()}_API_KEY") or env.get("MODEL_API_KEY") or None
 
-    def public(self) -> Dict[str, object]:
-        """Safe to show users: which model answered, and where it runs."""
-        return {"model": self.model_label, "provider": self.provider_label, "open_weight": self.open_weight}
+    def public(self) -> Dict[str, str]:
+        """Safe to show users: which model answers."""
+        return {"model": self.model_label}
 
 
 @lru_cache(maxsize=1)

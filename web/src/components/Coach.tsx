@@ -6,7 +6,6 @@ import {
   ZERO_FOOTPRINT,
   type ChatMessage,
   type InferenceFootprint,
-  type ModelInfo,
   type ToolCall,
 } from "../api";
 import type { Footprint } from "../App";
@@ -90,11 +89,11 @@ function ChatCost({ f }: { f: InferenceFootprint }) {
 export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatCost, setChatCost] = useState<InferenceFootprint>(ZERO_FOOTPRINT);
-  const [modelInfo, setModelInfo] = useState<ModelInfo | null>(null);
+  const [modelName, setModelName] = useState<string | null>(null);
 
   useEffect(() => {
     // Non-critical: if it fails, the label is simply hidden.
-    api.model().then(setModelInfo, () => undefined);
+    api.model().then((m) => setModelName(m.model), () => undefined);
   }, []);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -147,13 +146,7 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
         </button>
         <ChatCost f={chatCost} />
       </div>
-      {modelInfo && (
-        <p className="model-line">
-          Answered by <strong>{modelInfo.model}</strong>
-          {modelInfo.open_weight ? ", an open-weight model, " : " "}
-          via {modelInfo.provider}
-        </p>
-      )}
+      {modelName && <p className="model-line">{modelName}</p>}
 
       <div className="messages" aria-live="polite">
         {messages.length === 0 && (

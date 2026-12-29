@@ -175,7 +175,6 @@ h3 { font-size: 15px; margin: 0 0 8px; }
   padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
 }
 .model-line { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-.model-line strong { color: var(--text); font-weight: 600; }
 .messages { flex: 1; padding: 16px 0; display: flex; flex-direction: column; gap: 14px; }
 .starters { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .msg { display: flex; flex-direction: column; max-width: 88%; }

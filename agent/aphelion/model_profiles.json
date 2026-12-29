@@ -1,31 +1,25 @@
 {
   "together-minimax": {
     "provider": "together",
-    "provider_label": "Together AI",
     "base_url": "https://api.together.xyz/v1",
     "model": "MiniMaxAI/MiniMax-M3.1-Flash",
     "model_label": "MiniMax-M3.1-Flash",
     "max_tokens": 4096,
-    "note": "Reasoning model: hidden 'thinking' tokens count toward max_tokens, so it needs a large budget.",
-    "open_weight": true
+    "note": "Reasoning model: hidden 'thinking' tokens count toward max_tokens, so it needs a large budget."
   },
   "fireworks-minimax": {
     "provider": "fireworks",
-    "provider_label": "Fireworks AI",
     "base_url": "https://api.fireworks.ai/inference/v1",
     "model": "accounts/fireworks/models/minimax-m3p1-flash",
     "model_label": "MiniMax-M3.1-Flash",
-    "open_weight": true,
     "max_tokens": 4096,
     "note": "Same model as together-minimax: compares providers with quality held constant. Reasoning model, needs a large token budget."
   },
   "fireworks-nemotron-lightning": {
     "provider": "fireworks",
-    "provider_label": "Fireworks AI",
     "base_url": "https://api.fireworks.ai/inference/v1",
     "model": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
     "model_label": "Nemotron Lightning 3.5 30B-A3B",
-    "open_weight": true,
     "max_tokens": 4096,
     "note": "Small mixture-of-experts model (30B total, ~3B active), open weights: a candidate for self-hosting on one GPU."
   }

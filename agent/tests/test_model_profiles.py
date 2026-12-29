@@ -7,7 +7,7 @@ from aphelion.model_profiles import DEFAULT_PROFILE, ModelProfile, get_profile, 
 
 
 def _profile(**overrides) -> ModelProfile:
-    base = dict(provider="groq", provider_label="Groq", base_url="https://example.test/v1",
+    base = dict(provider="groq", base_url="https://example.test/v1",
                 model="some/model", model_label="Some Model", max_tokens=1000)
     return ModelProfile(**{**base, **overrides})
 
@@ -35,7 +35,7 @@ def test_keyless_provider_for_self_hosted():
 
 
 def test_public_labels_have_no_endpoint_or_key():
-    assert _profile().public() == {"model": "Some Model", "provider": "Groq", "open_weight": False}
+    assert _profile().public() == {"model": "Some Model"}
 
 
 def test_fireworks_profiles_registered():
