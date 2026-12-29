@@ -37,7 +37,7 @@
   "not_sure_defaults": {
     "note": "What a 'Not sure' (or skipped) intake answer means. Product decisions, explained to the user as assumptions.",
     "region": "US_AVG",
-    "household_size": "2",
+    "household_size": "us_average",
     "home_size": "us_average",
     "heating_fuel": "natural_gas",
     "vehicle": "gas_car",

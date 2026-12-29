@@ -182,7 +182,7 @@ def _assumption_note(field_id: str, value: str) -> str:
     if field_id == "region":
         return "US average electricity grid"
     if field_id == "household_size":
-        return f"{value} people in the household (US average ≈ {a.us_average.household_size.value:g})"
+        return f"{a.us_average.household_size.value:g} people per household (US average)"
     if field_id == "home_size":
         return "typical US home energy use"
     if field_id == "heating_fuel":
@@ -209,6 +209,12 @@ def _check_defaults() -> None:
 
 
 _check_defaults()
+
+
+def _household_size(value: str) -> float:
+    if value == "us_average":
+        return factors().assumptions.us_average.household_size.value
+    return float(value)
 
 
 @dataclass
@@ -253,7 +259,7 @@ def profile_from_answers(answers: Dict[str, str]) -> IntakeResult:
 
     profile = Profile(
         region=a["region"],
-        household_size=float(a["household_size"]),
+        household_size=_household_size(a["household_size"]),
         electricity_kwh_per_month=usage.electricity_by_home[a["home_size"]],
         heating_fuel=fuel,
         heating_units_per_month=round(heating_units, 1),
