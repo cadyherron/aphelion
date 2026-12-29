@@ -19,7 +19,13 @@
     "model": "accounts/fireworks/models/minimax-m3p1-flash",
     "model_label": "MiniMax-M3.1-Flash",
     "max_tokens": 4096,
-    "note": "Same model as together-minimax: compares providers with quality held constant. Reasoning model, needs a large token budget."
+    "note": "Same model as together-minimax: compares providers with quality held constant. Reasoning model, needs a large token budget.",
+    "price": {
+      "input_per_mtok": 0.15,
+      "output_per_mtok": 0.6,
+      "source": "Fireworks serverless pricing (cached input $0.015/M not modeled)",
+      "as_of": "2026-12-29"
+    }
   },
   "fireworks-nemotron-lightning": {
     "provider": "fireworks",
@@ -32,6 +38,20 @@
       "input_per_mtok": 0.05,
       "output_per_mtok": 0.2,
       "source": "fireworks.ai pricing page, Standard tier",
+      "as_of": "2026-12-29"
+    }
+  },
+  "groq-gpt-oss-120b": {
+    "provider": "groq",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "model_label": "gpt-oss-120b",
+    "max_tokens": 4096,
+    "note": "Reasoning model on Groq's custom inference hardware: very low latency. Developer plan: 250K tokens/min, 1K requests/min; the free tier is far lower.",
+    "price": {
+      "input_per_mtok": 0.33,
+      "output_per_mtok": 0.71,
+      "source": "Groq production models table (cached input not modeled)",
       "as_of": "2026-12-29"
     }
   }
