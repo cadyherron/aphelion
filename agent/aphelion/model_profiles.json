@@ -25,8 +25,8 @@
     "base_url": "https://api.fireworks.ai/inference/v1",
     "model": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
     "model_label": "Nemotron Lightning 3.5 30B-A3B",
-    "open_weight": false,
+    "open_weight": true,
     "max_tokens": 4096,
-    "note": "Small mixture-of-experts model (30B total, ~3B active): a candidate for self-hosting on one GPU. open_weight unverified, so not claimed in the UI."
+    "note": "Small mixture-of-experts model (30B total, ~3B active), open weights: a candidate for self-hosting on one GPU."
   }
 }
