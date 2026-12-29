@@ -149,7 +149,9 @@ export default function Coach({ fp, onBack }: { fp: Footprint; onBack: () => voi
       </div>
       {modelInfo && (
         <p className="model-line">
-          Answered by <strong>{modelInfo.model}</strong>, an open-weight model, via {modelInfo.provider}
+          Answered by <strong>{modelInfo.model}</strong>
+          {modelInfo.open_weight ? ", an open-weight model, " : " "}
+          via {modelInfo.provider}
         </p>
       )}
 

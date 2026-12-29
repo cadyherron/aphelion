@@ -29,6 +29,8 @@ class ModelProfile(BaseModel):
     base_url: str = Field(pattern=r"^https?://")
     model: str
     model_label: str
+    # Only claim "open-weight" in the UI when the license has been checked.
+    open_weight: bool = False
     max_tokens: int = Field(gt=0)
     note: Optional[str] = None
 
@@ -42,9 +44,9 @@ class ModelProfile(BaseModel):
             return "not-needed"
         return env.get(f"{self.provider.upper()}_API_KEY") or env.get("MODEL_API_KEY") or None
 
-    def public(self) -> Dict[str, str]:
+    def public(self) -> Dict[str, object]:
         """Safe to show users: which model answered, and where it runs."""
-        return {"model": self.model_label, "provider": self.provider_label}
+        return {"model": self.model_label, "provider": self.provider_label, "open_weight": self.open_weight}
 
 
 @lru_cache(maxsize=1)

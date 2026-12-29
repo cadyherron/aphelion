@@ -158,6 +158,6 @@ def test_chat_with_unknown_profile_is_503(client, monkeypatch):
 def test_model_endpoint_shows_public_labels_only(client, monkeypatch):
     monkeypatch.delenv("MODEL_PROFILE", raising=False)
     body = client.get("/model").json()
-    assert body == {"model": "MiniMax-M3.1-Flash", "provider": "Together AI"}
+    assert body == {"model": "MiniMax-M3.1-Flash", "provider": "Together AI", "open_weight": True}
     monkeypatch.setenv("MODEL_PROFILE", "nope")
     assert client.get("/model").status_code == 503

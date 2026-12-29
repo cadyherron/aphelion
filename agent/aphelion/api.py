@@ -122,7 +122,7 @@ def healthz() -> Dict[str, str]:
 
 
 @app.get("/model")
-def model() -> Dict[str, str]:
+def model() -> Dict[str, object]:
     """Which model answers in the coach (shown in the UI). Public labels only, no endpoint or key."""
     try:
         return get_profile(get_settings().model_profile).public()

@@ -35,7 +35,14 @@ def test_keyless_provider_for_self_hosted():
 
 
 def test_public_labels_have_no_endpoint_or_key():
-    assert _profile().public() == {"model": "Some Model", "provider": "Groq"}
+    assert _profile().public() == {"model": "Some Model", "provider": "Groq", "open_weight": False}
+
+
+def test_fireworks_profiles_registered():
+    profiles = load_profiles()
+    assert profiles["fireworks-minimax"].provider == "fireworks"
+    # Same model on two providers, so provider comparisons hold quality constant.
+    assert profiles["fireworks-minimax"].model_label == profiles["together-minimax"].model_label
 
 
 @pytest.mark.parametrize("bad", [{"max_tokens": 0}, {"base_url": "ftp://x"}, {"provider": "Groq AI"}, {"extra": 1}])

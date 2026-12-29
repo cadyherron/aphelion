@@ -21,7 +21,7 @@ export type Category = (typeof CATEGORIES)[number];
 export type Estimate = Record<Category, number> & { total: number };
 
 export type Answers = Record<string, string>;
-export type ModelInfo = { model: string; provider: string };
+export type ModelInfo = { model: string; provider: string; open_weight: boolean };
 export type Persona = { id: string; label: string; blurb: string; answers: Answers; profile: Profile; estimate: Estimate };
 
 /** Footprint of running the coach model itself (ranges, per output token). */
