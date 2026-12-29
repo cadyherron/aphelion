@@ -42,9 +42,9 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev]'
 pytest
 
-# Run the API (any OpenAI-compatible endpoint: hosted open-weight provider or vLLM)
-export MODEL_BASE_URL=https://<provider>/v1 MODEL_API_KEY=... MODEL_NAME=<open-weight model id>
-uvicorn aphelion.api:app --reload --port 8080
+# Run the API. Pick a model from aphelion/model_profiles.json; keys go in .env (see .env.example)
+cp .env.example .env   # set MODEL_PROFILE and e.g. TOGETHER_API_KEY
+uvicorn aphelion.api:app --reload --port 8080 --env-file .env
 ```
 
 ```sh
