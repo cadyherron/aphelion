@@ -132,6 +132,7 @@ def personas() -> List[Dict[str, Any]]:
             "id": pid,
             "label": p["label"],
             "blurb": p["blurb"],
+            "answers": p["answers"],  # lets the UI pre-fill the questions ("Refine my answers")
             "profile": p["profile"].to_dict(),
             "estimate": estimate(p["profile"]).to_dict(),
         }

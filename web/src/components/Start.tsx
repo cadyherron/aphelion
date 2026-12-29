@@ -30,7 +30,9 @@ export default function Start({ onQuestions, onPersona }: Props) {
           <button
             key={p.id}
             className="persona"
-            onClick={() => onPersona({ profile: p.profile, estimate: p.estimate, assumptions: [], source: p.label })}
+            onClick={() =>
+              onPersona({ profile: p.profile, estimate: p.estimate, assumptions: [], source: p.label, answers: p.answers })
+            }
           >
             <span className="persona-name">{p.label}</span>
             <span className="persona-blurb">{p.blurb}</span>

@@ -52,6 +52,13 @@ export default function Results({ fp, onCoach, onRefine, onRestart }: Props) {
           </button>
         </div>
       )}
+      {fp.assumptions.length === 0 && (
+        <p>
+          <button className="link" onClick={onRefine}>
+            Adjust these answers
+          </button>
+        </p>
+      )}
 
       <div className="nav">
         <button className="ghost" onClick={onRestart}>

@@ -20,7 +20,8 @@ export const CATEGORIES = ["electricity", "heating", "driving", "flights", "diet
 export type Category = (typeof CATEGORIES)[number];
 export type Estimate = Record<Category, number> & { total: number };
 
-export type Persona = { id: string; label: string; blurb: string; profile: Profile; estimate: Estimate };
+export type Answers = Record<string, string>;
+export type Persona = { id: string; label: string; blurb: string; answers: Answers; profile: Profile; estimate: Estimate };
 
 /** Footprint of running the coach model itself (ranges, per output token). */
 export type InferenceFootprint = {

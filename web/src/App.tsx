@@ -1,14 +1,19 @@
 import { useState } from "react";
-import type { Assumption, Estimate, Profile } from "./api";
+import type { Answers, Assumption, Estimate, Profile } from "./api";
 import Start from "./components/Start";
 import Questions from "./components/Questions";
 import Results from "./components/Results";
 import Coach from "./components/Coach";
 import About from "./components/About";
 
-export type Footprint = { profile: Profile; estimate: Estimate; assumptions: Assumption[]; source: string };
+// `answers` are the intake answers behind this footprint (a user's or a persona's), used to pre-fill "Refine".
+export type Footprint = { profile: Profile; estimate: Estimate; assumptions: Assumption[]; source: string; answers: Answers };
 
-type Step = { name: "start" } | { name: "questions" } | { name: "results"; fp: Footprint } | { name: "coach"; fp: Footprint };
+type Step =
+  | { name: "start" }
+  | { name: "questions"; answers?: Answers }
+  | { name: "results"; fp: Footprint }
+  | { name: "coach"; fp: Footprint };
 
 export default function App() {
   const [step, setStep] = useState<Step>({ name: "start" });
@@ -31,13 +36,17 @@ export default function App() {
           <Start onQuestions={() => setStep({ name: "questions" })} onPersona={(fp) => setStep({ name: "results", fp })} />
         )}
         {step.name === "questions" && (
-          <Questions onBack={() => setStep({ name: "start" })} onDone={(fp) => setStep({ name: "results", fp })} />
+          <Questions
+            initialAnswers={step.answers}
+            onBack={() => setStep({ name: "start" })}
+            onDone={(fp) => setStep({ name: "results", fp })}
+          />
         )}
         {step.name === "results" && (
           <Results
             fp={step.fp}
             onCoach={() => setStep({ name: "coach", fp: step.fp })}
-            onRefine={() => setStep({ name: "questions" })}
+            onRefine={() => setStep({ name: "questions", answers: step.fp.answers })}
             onRestart={() => setStep({ name: "start" })}
           />
         )}

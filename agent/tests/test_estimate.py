@@ -9,6 +9,8 @@ GRID = factors().regions
 LB = 0.45359237
 GRID_US = 770.884 * LB / 1000  # eGRID2023 US, lb/MWh → kg/kWh ≈ 0.3497
 GRID_NY = 466.616 * LB / 1000  # ≈ 0.2117
+GRID_OH = 1068.27 * LB / 1000  # ≈ 0.4846
+GRID_ME = 316.835 * LB / 1000  # ≈ 0.1437
 GAS_PER_THERM = (53.06 + (1 * 28 + 0.1 * 265) / 1000) * 0.1  # EPA Hub T1 per mmBtu, GWP 28/265 ≈ 5.311
 OIL_PER_GAL = 10.21 + (0.41 * 28 + 0.08 * 265) / 1000  # ≈ 10.243
 CAR_PER_MILE = 8.78 / 25 + (0.005 * 28 + 0.0014 * 265) / 1000  # gasoline T2 ÷ mpg + T3 CH4/N2O ≈ 0.3517
@@ -63,19 +65,34 @@ def test_grid_covers_all_states_dc_and_pr():
 
 
 # Persona totals (kg CO2e/person/yr): electricity + heating + driving + flights + diet.
+# Inputs are the intake buckets the personas' answers map to (assumptions.json):
+# small house 850 kWh + 42 therms; apartment 500 kWh; large house 1,300 kWh + 67 therms;
+# commute 25 mi/day; a lot 50 mi/day; oil gallons = therms × 0.1 mmBtu ÷ 0.138 mmBtu/gal.
 @pytest.mark.parametrize(
     "persona,expected",
     [
-        ("suburban_commuter",
-         1000 * 12 * GRID_US / 3 + 60 * 12 * GAS_PER_THERM / 3 + 35 * 365 * CAR_PER_MILE + 2 * SHORT_FLIGHT + DIET_AVERAGE),
-        ("city_renter",
-         400 * 12 * GRID_NY + 0 + 0 + 2 * SHORT_FLIGHT + 2 * LONG_FLIGHT + DIET_VEGETARIAN),
-        ("rural_homeowner",
-         900 * 12 * GRID_US / 2 + 60 * 12 * OIL_PER_GAL / 2 + 45 * 365 * TRUCK_PER_MILE + 0 + DIET_HEAVY_MEAT),
+        ("suburban_commuter",  # Ohio, 3 people, small house, gas heat, gas car, commute, 2 short flights
+         850 * 12 * GRID_OH / 3 + 42 * 12 * GAS_PER_THERM / 3 + 25 * 365 * CAR_PER_MILE + 2 * SHORT_FLIGHT + DIET_AVERAGE),
+        ("city_renter",  # New York, alone, apartment, electric heat, no car, 2 short + 2 long flights
+         500 * 12 * GRID_NY + 0 + 0 + 2 * SHORT_FLIGHT + 2 * LONG_FLIGHT + DIET_VEGETARIAN),
+        ("rural_homeowner",  # Maine, 2 people, large house, oil heat, pickup, a lot, no flights
+         1300 * 12 * GRID_ME / 2 + 67 * 0.1 / 0.138 * 12 * OIL_PER_GAL / 2 + 50 * 365 * TRUCK_PER_MILE + 0 + DIET_HEAVY_MEAT),
     ],
 )
 def test_persona_totals(persona, expected):
     assert estimate(PERSONAS[persona]["profile"]).total == pytest.approx(expected, abs=1)
+
+
+def test_personas_are_complete_intake_answers():
+    from aphelion.calculator import QUESTIONS, profile_from_answers
+
+    options = {f["id"]: {o["value"] for o in f["options"]} for q in QUESTIONS for f in q["fields"]}
+    for pid, p in PERSONAS.items():
+        for field_id, value in p["answers"].items():
+            assert value in options[field_id] and value != "not_sure", (pid, field_id)
+        # Same code path as a real user, with nothing assumed.
+        result = profile_from_answers(p["answers"])
+        assert result.profile == p["profile"] and result.assumptions == []
 
 
 def test_personas_are_plausible():

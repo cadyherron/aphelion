@@ -262,7 +262,7 @@ def profile_from_answers(answers: Dict[str, str]) -> IntakeResult:
         household_size=_household_size(a["household_size"]),
         electricity_kwh_per_month=usage.electricity_by_home[a["home_size"]],
         heating_fuel=fuel,
-        heating_units_per_month=round(heating_units, 1),
+        heating_units_per_month=heating_units,
         vehicle=vehicle,
         miles_per_day=miles,
         short_haul_flights=int(a["short_haul_flights"]),

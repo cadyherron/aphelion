@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
-import { api, type Question } from "../api";
+import { api, type Answers, type Question } from "../api";
 import type { Footprint } from "../App";
 import SearchSelect from "./SearchSelect";
 
 const NOT_SURE = "not_sure";
 
-type Props = { onBack: () => void; onDone: (fp: Footprint) => void };
+// `initialAnswers` pre-fills the buttons (e.g. a persona's answers, or the user's own when refining).
+type Props = { initialAnswers?: Answers; onBack: () => void; onDone: (fp: Footprint) => void };
 
-export default function Questions({ onBack, onDone }: Props) {
+export default function Questions({ initialAnswers, onBack, onDone }: Props) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Answers>(initialAnswers ?? {});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export default function Questions({ onBack, onDone }: Props) {
     setError(null);
     try {
       const r = await api.intake(answers);
-      onDone({ ...r, source: "Your answers" });
+      onDone({ ...r, source: "Your answers", answers });
     } catch (e) {
       setError((e as Error).message);
       setSubmitting(false);
