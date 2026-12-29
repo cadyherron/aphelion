@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import Dict
 
-from .estimate import load_factors
+from .factors import factors
 
 
 def inference_footprint(output_tokens: int) -> Dict[str, float]:
-    f = load_factors()
-    inf = f["inference"]
-    wh_low = output_tokens * inf["wh_per_output_token"]["low"]
-    wh_high = output_tokens * inf["wh_per_output_token"]["high"]
-    g_per_wh = f["electricity"]["grid_intensity"][inf["grid"]["region"]]  # kg/kWh == g/Wh
-    ml_per_wh = inf["water_l_per_kwh"]["value"]  # L/kWh == mL/Wh
+    f = factors()
+    inf = f.inference
+    wh_low = output_tokens * inf.wh_per_output_token["low"]
+    wh_high = output_tokens * inf.wh_per_output_token["high"]
+    g_per_wh = f.grid(inf.grid_region)  # kg/kWh == g/Wh
+    ml_per_wh = inf.water_per_kwh.value  # L/kWh == mL/Wh
     wh = (wh_low + wh_high) / 2  # midpoint, shown in the UI; the range is kept for transparency
     return {
         "output_tokens": output_tokens,

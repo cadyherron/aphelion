@@ -1,0 +1,56 @@
+{
+  "egrid2023": {
+    "title": "eGRID2023 Summary Tables (rev. 2), Table 3: State output emission rates",
+    "publisher": "US EPA",
+    "year": 2025,
+    "url": "https://www.epa.gov/egrid/summary-data"
+  },
+  "epa_typical_vehicle": {
+    "title": "Greenhouse Gas Emissions from a Typical Passenger Vehicle",
+    "publisher": "US EPA",
+    "year": 2023,
+    "url": "https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle"
+  },
+  "epa_hub_2025": {
+    "title": "GHG Emission Factors Hub (2025)",
+    "publisher": "US EPA",
+    "year": 2025,
+    "url": "https://www.epa.gov/climateleadership/ghg-emission-factors-hub"
+  },
+  "desnz_2025": {
+    "title": "2025 Government greenhouse gas conversion factors for company reporting: Methodology paper",
+    "publisher": "UK Department for Energy Security and Net Zero",
+    "year": 2025,
+    "url": "https://assets.publishing.service.gov.uk/media/6846b0870392ed9b784c0187/2025-GHG-CF-methodology-paper.pdf"
+  },
+  "scarborough2014": {
+    "title": "Dietary greenhouse gas emissions of meat-eaters, fish-eaters, vegetarians and vegans in the UK",
+    "publisher": "Scarborough et al., Climatic Change 125:179–192",
+    "year": 2014,
+    "url": "https://doi.org/10.1007/s10584-014-1169-1"
+  },
+  "eia_recs": {
+    "title": "Residential Energy Consumption Survey (RECS)",
+    "publisher": "US EIA",
+    "year": 2020,
+    "url": "https://www.eia.gov/consumption/residential/"
+  },
+  "fhwa_highway_statistics": {
+    "title": "Highway Statistics Series",
+    "publisher": "US Federal Highway Administration",
+    "year": 2022,
+    "url": "https://www.fhwa.dot.gov/policyinformation/statistics.cfm"
+  },
+  "census_households": {
+    "title": "America's Families and Living Arrangements",
+    "publisher": "US Census Bureau",
+    "year": 2024,
+    "url": "https://www.census.gov/topics/families/families-and-households.html"
+  },
+  "lbnl2016": {
+    "title": "United States Data Center Energy Usage Report",
+    "publisher": "Lawrence Berkeley National Laboratory",
+    "year": 2016,
+    "url": "https://eta.lbl.gov/publications/united-states-data-center-energy"
+  }
+}

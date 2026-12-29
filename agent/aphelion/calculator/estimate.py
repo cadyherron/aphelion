@@ -7,146 +7,88 @@ the household; driving, flights and diet are per person.
 
 from __future__ import annotations
 
-import json
-from dataclasses import asdict, dataclass, fields, replace
-from functools import lru_cache
-from pathlib import Path
-from typing import Any, Dict, Optional
+from dataclasses import replace
+from typing import Any, Dict
 
-FACTORS_PATH = Path(__file__).with_name("factors.json")
+from .factors import factors
+from .model import COMBUSTION_FUELS, GASOLINE_VEHICLES, Estimate, Profile, Vehicle
 
 DAYS_PER_YEAR = 365
 MONTHS_PER_YEAR = 12
 
 
-@lru_cache(maxsize=1)
-def load_factors() -> Dict[str, Any]:
-    with FACTORS_PATH.open() as f:
-        return json.load(f)
+def validate(p: Profile) -> None:
+    errors = []
+    if p.region not in factors().regions:
+        errors.append(f"unknown region {p.region!r}")
+    if p.household_size < 1:
+        errors.append("household_size must be >= 1")
+    for name in ("electricity_kwh_per_month", "heating_units_per_month", "miles_per_day",
+                 "short_haul_flights", "long_haul_flights"):
+        if getattr(p, name) < 0:
+            errors.append(f"{name} must be >= 0")
+    if errors:
+        raise ValueError("; ".join(errors))
 
 
-@dataclass(frozen=True)
-class Profile:
-    """Answers to the 5 intake questions (or a persona's preset answers)."""
-
-    # Q1: home electricity
-    region: str = "US_AVG"
-    household_size: int = 1
-    electricity_kwh_per_month: Optional[float] = None
-    electricity_bill_usd_per_month: Optional[float] = None
-    # Q2: heating
-    heating_fuel: str = "none"
-    heating_units_per_month: float = 0.0  # therms (gas) or gallons (oil, propane)
-    # Q3: driving
-    vehicle: str = "none"
-    miles_per_day: float = 0.0
-    # Q4: flights (round trips per year)
-    short_haul_flights: int = 0
-    long_haul_flights: int = 0
-    # Q5: diet
-    diet: str = "average"
-
-    def validate(self) -> None:
-        f = load_factors()
-        errors = []
-        if self.region not in f["electricity"]["grid_intensity"]:
-            errors.append(f"unknown region {self.region!r}")
-        if self.household_size < 1:
-            errors.append("household_size must be >= 1")
-        if self.heating_fuel not in f["heating"]["fuels"]:
-            errors.append(f"unknown heating_fuel {self.heating_fuel!r}")
-        if self.vehicle not in f["vehicles"]["types"]:
-            errors.append(f"unknown vehicle {self.vehicle!r}")
-        if self.diet not in f["diet"]["types"]:
-            errors.append(f"unknown diet {self.diet!r}")
-        for name in (
-            "electricity_kwh_per_month",
-            "electricity_bill_usd_per_month",
-            "heating_units_per_month",
-            "miles_per_day",
-            "short_haul_flights",
-            "long_haul_flights",
-        ):
-            value = getattr(self, name)
-            if value is not None and value < 0:
-                errors.append(f"{name} must be >= 0")
-        if errors:
-            raise ValueError("; ".join(errors))
-
-    def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "Profile":
-        known = {fld.name for fld in fields(cls)}
-        unknown = set(data) - known
-        if unknown:
-            raise ValueError(f"unknown profile fields: {sorted(unknown)}")
-        profile = cls(**data)
-        profile.validate()
-        return profile
-
-
-@dataclass(frozen=True)
-class Estimate:
-    """Annual kg CO2e per person, by category."""
-
-    electricity: float
-    heating: float
-    driving: float
-    flights: float
-    diet: float
-
-    @property
-    def total(self) -> float:
-        return self.electricity + self.heating + self.driving + self.flights + self.diet
-
-    def to_dict(self) -> Dict[str, float]:
-        d = {k: round(v, 1) for k, v in asdict(self).items()}
-        d["total"] = round(self.total, 1)
-        return d
-
-
-def _monthly_kwh(p: Profile, f: Dict[str, Any]) -> float:
-    if p.electricity_kwh_per_month is not None:
-        return p.electricity_kwh_per_month
-    if p.electricity_bill_usd_per_month is not None:
-        return p.electricity_bill_usd_per_month / f["electricity"]["avg_price_usd_per_kwh"]["value"]
-    return 0.0
+def profile_from_dict(data: Dict[str, Any]) -> Profile:
+    """Build and validate a Profile from untrusted input (API, tool calls)."""
+    unknown = set(data) - Profile.field_names()
+    if unknown:
+        raise ValueError(f"unknown profile fields: {sorted(unknown)}")
+    p = Profile(**data)
+    validate(p)
+    return p
 
 
 def estimate(p: Profile) -> Estimate:
-    p.validate()
-    f = load_factors()
-    grid = f["electricity"]["grid_intensity"][p.region]
+    validate(p)
+    ef = factors().emission
+    grid = factors().grid(p.region)
 
-    electricity = _monthly_kwh(p, f) * MONTHS_PER_YEAR * grid / p.household_size
+    electricity = p.electricity_kwh_per_month * MONTHS_PER_YEAR * grid / p.household_size
 
-    fuel = f["heating"]["fuels"][p.heating_fuel]
-    heating = p.heating_units_per_month * MONTHS_PER_YEAR * fuel["kg_co2e_per_unit"] / p.household_size
+    heating = 0.0
+    if p.heating_fuel in COMBUSTION_FUELS:
+        per_unit = ef.heating_fuels[p.heating_fuel].value
+        heating = p.heating_units_per_month * MONTHS_PER_YEAR * per_unit / p.household_size
 
-    v = f["vehicles"]["types"][p.vehicle]
     annual_miles = p.miles_per_day * DAYS_PER_YEAR
-    if "mpg" in v:
-        driving = annual_miles / v["mpg"] * f["vehicles"]["kg_co2_per_gallon_gasoline"]
-    elif "kwh_per_mile" in v:
-        driving = annual_miles * v["kwh_per_mile"] * grid
+    if p.vehicle in GASOLINE_VEHICLES:
+        driving = annual_miles / ef.fuel_economy[p.vehicle.value] * ef.gasoline.value
+    elif p.vehicle == Vehicle.EV:
+        driving = annual_miles * ef.ev_efficiency.value * grid
     else:
         driving = 0.0
 
-    flights = (
-        p.short_haul_flights * f["flights"]["short_haul_round_trip"]
-        + p.long_haul_flights * f["flights"]["long_haul_round_trip"]
-    )
+    flights = p.short_haul_flights * ef.flights["short_haul"] + p.long_haul_flights * ef.flights["long_haul"]
 
-    diet = float(f["diet"]["types"][p.diet])
+    diet = ef.diet[p.diet.value]
 
     return Estimate(electricity=electricity, heating=heating, driving=driving, flights=flights, diet=diet)
 
 
+def us_average_profile() -> Profile:
+    """An average American, assembled from the same assumptions the intake uses."""
+    a = factors().assumptions
+    usage, avg = a.typical_usage, a.us_average
+    return Profile(
+        region="US_AVG",
+        household_size=avg.household_size.value,
+        electricity_kwh_per_month=usage.electricity_by_home["us_average"],
+        heating_fuel="natural_gas",
+        heating_units_per_month=usage.heating_by_home["us_average"],
+        vehicle="gas_car",
+        miles_per_day=avg.miles_per_day_per_person.value,
+        short_haul_flights=avg.short_haul_flights.value,
+        long_haul_flights=avg.long_haul_flights.value,
+        diet="average",
+    )
+
+
 def us_average() -> Estimate:
     """An average American's footprint for the same categories, from the same calculator."""
-    return estimate(Profile(**load_factors()["us_average_benchmark"]["profile"]))
+    return estimate(us_average_profile())
 
 
 def simulate_change(p: Profile, change: Dict[str, Any]) -> Dict[str, Any]:
@@ -154,13 +96,11 @@ def simulate_change(p: Profile, change: Dict[str, Any]) -> Dict[str, Any]:
 
     Example: simulate_change(profile, {"vehicle": "ev"})
     """
-    known = {fld.name for fld in fields(Profile)}
-    unknown = set(change) - known
+    unknown = set(change) - Profile.field_names()
     if unknown:
         raise ValueError(f"unknown profile fields: {sorted(unknown)}")
     before = estimate(p)
-    after_profile = replace(p, **change)
-    after = estimate(after_profile)
+    after = estimate(replace(p, **change))
     return {
         "change": change,
         "before": before.to_dict(),

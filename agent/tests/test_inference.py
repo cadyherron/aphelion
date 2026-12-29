@@ -1,11 +1,11 @@
 import pytest
 
 from aphelion.agent_loop import run_agent
-from aphelion.calculator import PERSONAS, inference_footprint, load_factors
+from aphelion.calculator import PERSONAS, factors, inference_footprint
 
 from fakes import ScriptedClient, text, tool_call
 
-GRID_US = load_factors()["electricity"]["grid_intensity"]["US_AVG"]
+GRID_US = factors().grid("US_AVG")
 
 
 def test_footprint_for_1000_output_tokens():

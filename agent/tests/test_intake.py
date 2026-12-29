@@ -1,7 +1,7 @@
 import pytest
 
-from aphelion.calculator import QUESTIONS, estimate, profile_from_answers
-from aphelion.calculator.intake import DEFAULTS, NOT_SURE
+from aphelion.calculator import QUESTIONS, estimate, factors, profile_from_answers
+from aphelion.calculator.intake import NOT_SURE
 
 ALL_FIELDS = [fld["id"] for q in QUESTIONS for fld in q["fields"]]
 
@@ -34,7 +34,8 @@ def test_button_labels_are_short():
 
 
 def test_every_field_has_a_default():
-    assert set(DEFAULTS) == set(ALL_FIELDS)
+    defaults = factors().assumptions.not_sure_defaults
+    assert set(ALL_FIELDS) <= set(defaults)
 
 
 def test_empty_answers_all_not_sure_produce_valid_estimate():

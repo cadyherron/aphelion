@@ -1,0 +1,16 @@
+{
+  "wh_per_output_token": {
+    "unit": "Wh/token",
+    "confidence": "estimate",
+    "note": "Batched production serving of this model class: 0.03–0.15 Wh per 1,000 output tokens (reasoning tokens count as output). The UI shows the midpoint.",
+    "values": {"low": 0.00003, "high": 0.00015}
+  },
+  "grid_region": "US_AVG",
+  "water_per_kwh": {
+    "value": 1.8,
+    "unit": "L/kWh",
+    "confidence": "published",
+    "source": "lbnl2016",
+    "note": "Average on-site water usage effectiveness (WUE) of US data centers; excludes water used to generate the electricity."
+  }
+}

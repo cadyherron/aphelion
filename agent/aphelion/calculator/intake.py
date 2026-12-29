@@ -18,7 +18,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Tuple
 
-from .estimate import Profile, load_factors
+from .estimate import validate
+from .factors import factors
+from .model import COMBUSTION_FUELS, Profile, Vehicle
 
 NOT_SURE = "not_sure"
 
@@ -49,8 +51,7 @@ STATE_NAMES: Dict[str, str] = {
 
 def _region_options() -> List[Dict[str, str]]:
     # Every state with a grid factor, alphabetical by name; "Not sure" (→ US average) last.
-    grid = load_factors()["electricity"]["grid_intensity"]
-    states = sorted((code for code in grid if code in STATE_NAMES), key=STATE_NAMES.__getitem__)
+    states = sorted((code for code in factors().regions if code in STATE_NAMES), key=STATE_NAMES.__getitem__)
     return [_opt(code, STATE_NAMES[code]) for code in states] + [_opt(NOT_SURE, "Not sure / outside the US")]
 
 
@@ -166,22 +167,48 @@ QUESTIONS: List[Dict[str, Any]] = [
     },
 ]
 
-# What "Not sure" (or no answer) means for each field, with a human-readable note.
-DEFAULTS: Dict[str, Tuple[str, str]] = {
-    "region": ("US_AVG", "US average electricity grid"),
-    "household_size": ("2", "2 people in the household (US average ≈ 2.5)"),
-    "home_size": (NOT_SURE, "typical US home energy use"),
-    "heating_fuel": ("natural_gas", "natural gas heating (most common in the US)"),
-    "vehicle": ("gas_car", "a gas car"),
-    "miles": (NOT_SURE, "about 37 miles/day (US average per driver)"),
-    "short_haul_flights": ("1", "1 short round-trip flight"),
-    "long_haul_flights": ("0", "no long flights"),
-    "diet": ("average", "a diet with some meat"),
-}
-
 _FIELD_OPTIONS: Dict[str, List[str]] = {
     fld["id"]: [o["value"] for o in fld["options"]] for q in QUESTIONS for fld in q["fields"]
 }
+_LABELS: Dict[str, Dict[str, str]] = {
+    fld["id"]: {o["value"]: o["label"] for o in fld["options"]} for q in QUESTIONS for fld in q["fields"]
+}
+
+
+def _assumption_note(field_id: str, value: str) -> str:
+    """Human-readable explanation of a 'Not sure' default, generated from the data."""
+    a = factors().assumptions
+    label = _LABELS[field_id].get(value, value)
+    if field_id == "region":
+        return "US average electricity grid"
+    if field_id == "household_size":
+        return f"{value} people in the household (US average ≈ {a.us_average.household_size.value:g})"
+    if field_id == "home_size":
+        return "typical US home energy use"
+    if field_id == "heating_fuel":
+        return f"{label.lower()} heating (most common in the US)"
+    if field_id == "vehicle":
+        return f"a {label.lower()}"
+    if field_id == "miles":
+        miles = a.typical_usage.miles_per_day_per_driver[value]
+        return f"about {miles:g} miles/day (US average per driver)"
+    if field_id in ("short_haul_flights", "long_haul_flights"):
+        kind = "short" if field_id.startswith("short") else "long"
+        n = int(value)
+        return f"no {kind} flights" if n == 0 else f"{n} {kind} round-trip flight{'s' if n > 1 else ''}"
+    if field_id == "diet":
+        return f"a diet with {label.lower()}"
+    raise KeyError(field_id)
+
+
+def _check_defaults() -> None:
+    defaults = factors().assumptions.not_sure_defaults
+    missing = set(_FIELD_OPTIONS) - set(defaults)
+    if missing:
+        raise ValueError(f"not_sure_defaults missing: {sorted(missing)}")
+
+
+_check_defaults()
 
 
 @dataclass
@@ -197,6 +224,7 @@ def _resolve(answers: Dict[str, str]) -> Tuple[Dict[str, str], List[Dict[str, st
     unknown = set(answers) - set(_FIELD_OPTIONS)
     if unknown:
         raise ValueError(f"unknown intake fields: {sorted(unknown)}")
+    defaults = factors().assumptions.not_sure_defaults
     resolved: Dict[str, str] = {}
     assumptions: List[Dict[str, str]] = []
     for fid, options in _FIELD_OPTIONS.items():
@@ -204,8 +232,8 @@ def _resolve(answers: Dict[str, str]) -> Tuple[Dict[str, str], List[Dict[str, st
         if value not in options:
             raise ValueError(f"invalid option {value!r} for {fid}")
         if value == NOT_SURE:
-            value, note = DEFAULTS[fid]
-            assumptions.append({"field": fid, "assumed": note})
+            value = defaults[fid]
+            assumptions.append({"field": fid, "assumed": _assumption_note(fid, value)})
         resolved[fid] = value
     return resolved, assumptions
 
@@ -213,21 +241,20 @@ def _resolve(answers: Dict[str, str]) -> Tuple[Dict[str, str], List[Dict[str, st
 def profile_from_answers(answers: Dict[str, str]) -> IntakeResult:
     """Map button answers ({field_id: option value}) to a Profile plus assumptions."""
     a, assumptions = _resolve(answers)
-    usage = load_factors()["typical_usage"]
+    usage = factors().assumptions.typical_usage
 
     fuel = a["heating_fuel"]
     heating_units = 0.0
-    if fuel in usage["heating_units_per_therm"]:
-        therms = usage["heating_therms_per_month"][a["home_size"]]
-        heating_units = therms * usage["heating_units_per_therm"][fuel]
+    if fuel in {f.value for f in COMBUSTION_FUELS}:
+        heating_units = usage.heating_by_home[a["home_size"]] * usage.fuel_units_per_therm[fuel]
 
     vehicle = a["vehicle"]
-    miles = 0.0 if vehicle == "none" else float(usage["miles_per_day"][a["miles"]])
+    miles = 0.0 if vehicle == Vehicle.NONE else usage.miles_per_day_per_driver[a["miles"]]
 
     profile = Profile(
         region=a["region"],
-        household_size=int(a["household_size"]),
-        electricity_kwh_per_month=float(usage["electricity_kwh_per_month"][a["home_size"]]),
+        household_size=float(a["household_size"]),
+        electricity_kwh_per_month=usage.electricity_by_home[a["home_size"]],
         heating_fuel=fuel,
         heating_units_per_month=round(heating_units, 1),
         vehicle=vehicle,
@@ -236,8 +263,8 @@ def profile_from_answers(answers: Dict[str, str]) -> IntakeResult:
         long_haul_flights=int(a["long_haul_flights"]),
         diet=a["diet"],
     )
-    profile.validate()
+    validate(profile)
     # Don't surface assumptions that had no effect (e.g. miles when the user doesn't drive).
-    if vehicle == "none":
+    if vehicle == Vehicle.NONE:
         assumptions = [x for x in assumptions if x["field"] != "miles"]
     return IntakeResult(profile=profile, assumptions=assumptions)

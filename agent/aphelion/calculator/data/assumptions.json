@@ -1,0 +1,50 @@
+{
+  "typical_usage": {
+    "electricity_by_home": {
+      "unit": "kWh/month",
+      "confidence": "estimate",
+      "source": "eia_recs",
+      "note": "Household electricity by home type, scaled around the US average residential use.",
+      "values": {"apartment": 500, "small_house": 850, "large_house": 1300, "us_average": 860}
+    },
+    "heating_by_home": {
+      "unit": "therms/month",
+      "confidence": "estimate",
+      "source": "eia_recs",
+      "note": "Space-heating energy by home type, in therms of heat. Converted to gallons for oil and propane using fuel_units_per_therm.",
+      "values": {"apartment": 25, "small_house": 42, "large_house": 67, "us_average": 42}
+    },
+    "fuel_units_per_therm": {
+      "unit": "fuel units/therm",
+      "confidence": "derived",
+      "source": "epa_hub_2025",
+      "note": "1 therm = 100,000 BTU; heating oil ≈ 138,500 BTU/gallon; propane ≈ 91,500 BTU/gallon.",
+      "values": {"natural_gas": 1.0, "heating_oil": 0.722, "propane": 1.093}
+    },
+    "miles_per_day_per_driver": {
+      "unit": "mi/day",
+      "confidence": "estimate",
+      "source": "fhwa_highway_statistics",
+      "note": "Driving buckets for the intake question; us_average ≈ 13,500 miles per licensed driver per year.",
+      "values": {"rarely": 3, "some": 10, "commute": 25, "a_lot": 50, "us_average": 37}
+    }
+  },
+  "us_average": {
+    "household_size": {"value": 2.5, "unit": "people", "confidence": "published", "source": "census_households"},
+    "miles_per_day_per_person": {"value": 26, "unit": "mi/day", "confidence": "derived", "source": "fhwa_highway_statistics", "note": "~3.2 trillion vehicle-miles ÷ ~335M people ≈ 9,500 mi/person/yr. Per person, so lower than per driver."},
+    "short_haul_flights": {"value": 1, "unit": "round trips/year", "confidence": "estimate", "note": "Roughly one round trip per person per year."},
+    "long_haul_flights": {"value": 0, "unit": "round trips/year", "confidence": "estimate"}
+  },
+  "not_sure_defaults": {
+    "note": "What a 'Not sure' (or skipped) intake answer means. Product decisions, explained to the user as assumptions.",
+    "region": "US_AVG",
+    "household_size": "2",
+    "home_size": "us_average",
+    "heating_fuel": "natural_gas",
+    "vehicle": "gas_car",
+    "miles": "us_average",
+    "short_haul_flights": "1",
+    "long_haul_flights": "0",
+    "diet": "average"
+  }
+}

@@ -25,7 +25,16 @@ See the diagram in the [README](../README.md).
 | 6 | Cost guardrails: max instances, rate limits, turn cap, budget alerts | TODO |
 
 ## Calculator
-Emission factors live in `agent/aphelion/calculator/factors.json`, and each one records its source. Home energy is divided by household size. Driving, flights and diet are per person.
+All numbers live in `agent/aphelion/calculator/data/`, split by kind:
+
+| File | Contents |
+|---|---|
+| `emission_factors.json` | Published science: state grid intensity, fuels, vehicles, flights, diet |
+| `assumptions.json` | Product decisions: what "Small house" or "Not sure" means, US-average inputs |
+| `inference.json` | Footprint of the coach's own model calls |
+| `sources.json` | Bibliography; every factor cites one of these by id |
+
+Every number has the same shape: value, unit, confidence (`published`, `derived` or `estimate`), source and an optional note. `factors.py` loads and validates everything at startup (units, sources, coverage of every option), so bad data fails fast. Home energy is divided by household size; driving, flights and diet are per person. Values are kept at full precision and rounded only for display.
 
 ## Cost model
 TODO: fill in with measured numbers (`docs/cost-and-latency.md`).

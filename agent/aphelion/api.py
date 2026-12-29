@@ -19,6 +19,7 @@ from .calculator import (
     estimate,
     inference_footprint,
     profile_from_answers,
+    profile_from_dict,
     us_average,
 )
 from .config import get_settings
@@ -82,7 +83,7 @@ class ChatRequest(BaseModel):
 
 def _profile(data: Dict[str, Any]) -> Profile:
     try:
-        return Profile.from_dict(data)
+        return profile_from_dict(data)
     except (ValueError, TypeError) as e:
         raise HTTPException(status_code=422, detail=str(e))
 

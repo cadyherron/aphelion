@@ -5,26 +5,26 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List
 
-from .calculator import Profile, estimate, load_factors, simulate_change
+from .calculator import Diet, HeatingFuel, Profile, Vehicle, estimate, factors, simulate_change
 
 
 def _change_properties() -> Dict[str, Any]:
-    f = load_factors()
+    # Allowed values come from the same enums and data the calculator validates against.
     return {
-        "region": {"type": "string", "enum": list(f["electricity"]["grid_intensity"])},
-        "household_size": {"type": "integer", "minimum": 1},
+        "region": {"type": "string", "enum": list(factors().regions)},
+        "household_size": {"type": "number", "minimum": 1},
         "electricity_kwh_per_month": {"type": "number", "minimum": 0},
-        "heating_fuel": {"type": "string", "enum": list(f["heating"]["fuels"])},
+        "heating_fuel": {"type": "string", "enum": [e.value for e in HeatingFuel]},
         "heating_units_per_month": {
             "type": "number",
             "minimum": 0,
             "description": "therms for natural_gas; gallons for heating_oil or propane",
         },
-        "vehicle": {"type": "string", "enum": list(f["vehicles"]["types"])},
+        "vehicle": {"type": "string", "enum": [e.value for e in Vehicle]},
         "miles_per_day": {"type": "number", "minimum": 0},
         "short_haul_flights": {"type": "integer", "minimum": 0, "description": "round trips per year"},
         "long_haul_flights": {"type": "integer", "minimum": 0, "description": "round trips per year"},
-        "diet": {"type": "string", "enum": list(f["diet"]["types"])},
+        "diet": {"type": "string", "enum": [e.value for e in Diet]},
     }
 
 
